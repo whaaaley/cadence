@@ -145,7 +145,7 @@ Edition exits 2, publishes nothing and says why when:
 
 - the clone is shallow, so it may lack the newest release;
 - the newest release is not in this commit's history, so the commit is older or on another branch;
-- an older release already holds this commit, while the newest sits on an earlier one or has only its tag;
+- this commit has the tag of a release older than the newest, since one commit gets one version;
 - a number in a release's tag, or in the next one, has more than nine digits;
 - the version would be v2.0.0 or later and the module path in the commit's top-level `go.mod` does not end in that major version, without which Go could not install it;
 - the arguments are wrong, or `git` fails.
