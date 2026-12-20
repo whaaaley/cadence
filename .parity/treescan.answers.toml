@@ -53,6 +53,6 @@ why = "The workflow runs cadence instead of a script of its own, and lets a rele
 verdict = "reference"
 [files.".hooks/commit-msg"]
 
-[[files.".hooks/commit-msg".2583256b2c14]]
+[[files.".hooks/commit-msg".96b4e6940d85]]
 why = "The hook runs the Go checker, so a sibling needs no Deno and no clone of another repository, and each should take it up once motto is released."
 verdict = "reference"

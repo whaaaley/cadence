@@ -1,2 +1,3 @@
 #!/bin/sh
-exec go run github.com/whaaaley/motto --file "$1"
+# go run of a bare path would need motto's own dependencies in go.sum, so the version go.mod requires is named.
+exec go run "github.com/whaaaley/motto@$(go list -m -f '{{.Version}}' github.com/whaaaley/motto)" --file "$1"
