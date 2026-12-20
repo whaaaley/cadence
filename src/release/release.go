@@ -94,9 +94,12 @@ func (t tags) newest() (version.Version, string) {
 // count numbers head from every commit since the newest of the releases given.
 func count(releases tags, head string, stable bool) (Release, error) {
 	r := Release{Version: version.Version{Minor: 1}, Head: head, tags: releases, commits: head, stable: stable}
-	if newest, from := releases.newest(); from == head {
-		return Release{}, fmt.Errorf("%s already is a release of this commit", newest)
-	} else if from != "" {
+	for v, at := range releases {
+		if at == head {
+			return Release{}, fmt.Errorf("%s already is a release of this commit", v)
+		}
+	}
+	if newest, from := releases.newest(); from != "" {
 		if _, err := git("merge-base", "--is-ancestor", from, head); err != nil {
 			if exit := new(exec.ExitError); errors.As(err, &exit) && exit.ExitCode() == 1 {
 				return Release{}, fmt.Errorf("%s, the newest release, is not in this commit's history", newest)

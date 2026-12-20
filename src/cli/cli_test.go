@@ -252,9 +252,11 @@ func TestReleaseAgainFinishesOrDoesNothing(t *testing.T) {
 	push(t)
 	t.Setenv("FAIL", "release view v0.3.0")
 	refuses(t, "v0.3.0 has a tag and no release, and its commits give v0.1.2", "release")
-	git(t, "tag", "v0.3.1")
+	git(t, "tag", "v0.3.1", "HEAD^")
+	refuses(t, "v0.3.0 already is a release of this commit", "next")
+	git(t, "tag", "v0.3.2")
 	push(t)
-	t.Setenv("FAIL", "release view v0.3.1")
+	t.Setenv("FAIL", "release view v0.3.2")
 	refuses(t, "v0.3.0 already is a release of this commit", "release")
 }
 
