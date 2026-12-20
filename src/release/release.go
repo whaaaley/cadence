@@ -10,7 +10,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/whaaaley/edition/src/version"
+	"github.com/whaaaley/cadence/src/version"
 	"github.com/whaaaley/motto/commit"
 )
 

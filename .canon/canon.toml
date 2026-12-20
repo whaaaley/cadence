@@ -6,13 +6,13 @@ uses = []
 [keys]
 
 [[rule]]
-title = "edition reads commits with motto's parser alone"
+title = "cadence reads commits with motto's parser alone"
 paths = ["src/**/*.go", "!src/**/*_test.go"]
 claims = [
   { op = "not contains", value = "BREAKING" },
 ]
 why = """
-motto checks commits and edition numbers releases from them, so both read a commit through one parser and never disagree on what it says.
+motto checks commits and cadence numbers releases from them, so both read a commit through one parser and never disagree on what it says.
 """
 
 [[rule]]

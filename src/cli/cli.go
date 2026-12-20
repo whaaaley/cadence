@@ -5,19 +5,19 @@ import (
 	"io"
 	"slices"
 
-	"github.com/whaaaley/edition/src/release"
+	"github.com/whaaaley/cadence/src/release"
 )
 
 const page = `NAME
-    edition - number and publish releases from Conventional Commits
+    cadence - number and publish releases from Conventional Commits
 
 SYNOPSIS
-    edition next [--stable]
-    edition release [--stable]
-    edition help
+    cadence next [--stable]
+    cadence release [--stable]
+    cadence help
 
 DESCRIPTION
-    Edition reads every commit since the newest release, the highest
+    Cadence reads every commit since the newest release, the highest
     vX.Y.Z tag, and counts on from it: a breaking change raises the
     major version, a feat the minor and anything else the patch.
     Before 1.0.0 a breaking change raises the minor version instead.
@@ -46,12 +46,12 @@ ENVIRONMENT
 
 EXIT STATUS
     0    the version was printed, and published by release
-    2    edition refused or failed, for the reason on stderr
+    2    cadence refused or failed, for the reason on stderr
 `
 
 func Run(args []string, getenv func(string) string, stdout, stderr io.Writer) int {
 	stop := func(reason, next string) int {
-		fmt.Fprintf(stderr, "edition: %s\nnext: %s\n", reason, next)
+		fmt.Fprintf(stderr, "cadence: %s\nnext: %s\n", reason, next)
 		return 2
 	}
 	if len(args) == 1 && (args[0] == "help" || args[0] == "--help") {
@@ -60,11 +60,11 @@ func Run(args []string, getenv func(string) string, stdout, stderr io.Writer) in
 	}
 	stable := len(args) == 2 && args[1] == "--stable"
 	if len(args) != 1 && !stable || !slices.Contains([]string{"next", "release"}, args[0]) {
-		return stop("usage: edition next|release [--stable] | edition help", "run edition help for the full usage")
+		return stop("usage: cadence next|release [--stable] | cadence help", "run cadence help for the full usage")
 	}
 	r, err := release.Next(stable)
 	if err != nil {
-		return stop(err.Error(), "fix what the line above names, then run edition again")
+		return stop(err.Error(), "fix what the line above names, then run cadence again")
 	}
 	if args[0] == "release" {
 		if getenv("GITHUB_ACTIONS") != "true" {

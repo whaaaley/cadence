@@ -66,7 +66,7 @@ func env(values map[string]string) func(string) string {
 	return func(key string) string { return values[key] }
 }
 
-func edition(t *testing.T, code int, args ...string) (string, string) {
+func cadence(t *testing.T, code int, args ...string) (string, string) {
 	t.Helper()
 	var stdout, stderr bytes.Buffer
 	if got := Run(args, env(map[string]string{"GITHUB_ACTIONS": "true", "GITHUB_SHA": git(t, "rev-parse", "HEAD")}), &stdout, &stderr); got != code {
@@ -77,7 +77,7 @@ func edition(t *testing.T, code int, args ...string) (string, string) {
 
 func refuses(t *testing.T, want string, args ...string) {
 	t.Helper()
-	if stdout, stderr := edition(t, 2, args...); stdout != "" || !strings.HasPrefix(stderr, "edition: "+want) || !strings.Contains(stderr, "\nnext: ") {
+	if stdout, stderr := cadence(t, 2, args...); stdout != "" || !strings.HasPrefix(stderr, "cadence: "+want) || !strings.Contains(stderr, "\nnext: ") {
 		t.Fatalf("%q: stdout %q, stderr %q; want %q", args, stdout, stderr, want)
 	}
 }
@@ -111,7 +111,7 @@ func TestNextNumbersFromTheCommits(t *testing.T) {
 			git(t, "tag", tag)
 		}
 		add(t, c.commits...)
-		if got, _ := edition(t, 0, "next"); got != c.want+"\n" {
+		if got, _ := cadence(t, 0, "next"); got != c.want+"\n" {
 			t.Errorf("after %q, %q: got %q, want %s", c.tags, c.commits, got, c.want)
 		}
 	}
@@ -119,12 +119,12 @@ func TestNextNumbersFromTheCommits(t *testing.T) {
 
 func TestStableMakesTheFirstMajorRelease(t *testing.T) {
 	project(t)
-	if got, _ := edition(t, 0, "next", "--stable"); got != "v1.0.0\n" {
+	if got, _ := cadence(t, 0, "next", "--stable"); got != "v1.0.0\n" {
 		t.Fatalf("with no release: %q", got)
 	}
 	git(t, "tag", "v1.0.0")
 	add(t, "fix: a")
-	if got, _ := edition(t, 0, "next", "--stable"); got != "v1.0.1\n" {
+	if got, _ := cadence(t, 0, "next", "--stable"); got != "v1.0.1\n" {
 		t.Fatalf("after v1.0.0: %q", got)
 	}
 }
@@ -133,7 +133,7 @@ func TestNextRefuses(t *testing.T) {
 	project(t)
 	git(t, "tag", "v1.4.2")
 	add(t, "feat!: a")
-	if got, _ := edition(t, 0, "next"); got != "v2.0.0\n" {
+	if got, _ := cadence(t, 0, "next"); got != "v2.0.0\n" {
 		t.Fatalf("a project with no go.mod: %q", got)
 	}
 	write(t, "go.mod", "module example.com/x\n")
@@ -153,7 +153,7 @@ func TestNextRefuses(t *testing.T) {
 	refuses(t, "v2.0.0 needs the module path in go.mod", "next")
 	git(t, "add", "go.mod")
 	add(t, "build: move the module")
-	if got, _ := edition(t, 0, "next"); got != "v2.0.0\n" {
+	if got, _ := cadence(t, 0, "next"); got != "v2.0.0\n" {
 		t.Fatalf("a moved module: %q", got)
 	}
 	from, err := os.Getwd()
@@ -176,7 +176,7 @@ func TestNextRefuses(t *testing.T) {
 	refuses(t, "v1.4.1000000000 has a number too large to count on from", "next")
 	t.Chdir(t.TempDir())
 	var stdout, stderr bytes.Buffer
-	if code := Run([]string{"next"}, env(nil), &stdout, &stderr); code != 2 || !strings.HasPrefix(stderr.String(), "edition: git rev-parse: ") {
+	if code := Run([]string{"next"}, env(nil), &stdout, &stderr); code != 2 || !strings.HasPrefix(stderr.String(), "cadence: git rev-parse: ") {
 		t.Fatalf("outside a repository: exit %d, %q", code, stderr.String())
 	}
 }
@@ -188,7 +188,7 @@ func TestReleaseTagsThenPublishes(t *testing.T) {
 	add(t, "fix: a", "feat: b")
 	head, short := git(t, "rev-parse", "HEAD"), strings.Fields(git(t, "log", "--format=%h", "-2"))
 	git(t, "config", "i18n.logOutputEncoding", "UTF-16LE")
-	if got, _ := edition(t, 0, "release"); got != "v0.3.0\n" {
+	if got, _ := cadence(t, 0, "release"); got != "v0.3.0\n" {
 		t.Fatalf("printed %q", got)
 	}
 	want := "release view v0.2.6 --json isDraft,isPrerelease --jq .isDraft or .isPrerelease\n" +
@@ -214,7 +214,7 @@ func TestReleaseNeverReusesAVersion(t *testing.T) {
 	} {
 		var stdout, stderr bytes.Buffer
 		code := Run([]string{"release"}, env(map[string]string{"GITHUB_ACTIONS": c.actions, "GITHUB_SHA": c.sha, "GH_TOKEN": "t"}), &stdout, &stderr)
-		if code != 2 || stdout.Len() > 0 || !strings.HasPrefix(stderr.String(), "edition: "+c.want) {
+		if code != 2 || stdout.Len() > 0 || !strings.HasPrefix(stderr.String(), "cadence: "+c.want) {
 			t.Fatalf("%+v: exit %d, %q", c, code, stderr.String())
 		}
 	}
@@ -229,7 +229,7 @@ func TestReleaseAgainFinishesOrDoesNothing(t *testing.T) {
 	add(t, "fix: a")
 	git(t, "tag", "v0.1.1")
 	push(t)
-	if got, _ := edition(t, 0, "release"); got != "v0.1.1\n" || calls(t, log) != "release view v0.1.1 --json isDraft,isPrerelease --jq .isDraft or .isPrerelease\n" {
+	if got, _ := cadence(t, 0, "release"); got != "v0.1.1\n" || calls(t, log) != "release view v0.1.1 --json isDraft,isPrerelease --jq .isDraft or .isPrerelease\n" {
 		t.Fatalf("a released commit: printed %q, called\n%s", got, calls(t, log))
 	}
 	t.Setenv("STATE", "true")
@@ -240,7 +240,7 @@ func TestReleaseAgainFinishesOrDoesNothing(t *testing.T) {
 	refuses(t, "v0.1.0 has a tag and no release, so its own workflow run has to finish first", "release")
 	t.Setenv("STATE", "")
 	t.Setenv("FAIL", "release view v0.1.1")
-	if got, _ := edition(t, 0, "release"); got != "v0.1.1\n" {
+	if got, _ := cadence(t, 0, "release"); got != "v0.1.1\n" {
 		t.Fatalf("a tag with no release: printed %q", got)
 	}
 	if got := calls(t, log); strings.Contains(got, "git/refs") || !strings.Contains(got, "release create v0.1.1 ") || !strings.HasSuffix(got, " fix: a") {
@@ -291,7 +291,7 @@ func TestUsage(t *testing.T) {
 	}
 	for _, args := range [][]string{nil, {"publish"}, {"next", "--bogus"}, {"--stable"}, {"next", "--stable", "x"}} {
 		stderr.Reset()
-		if code := Run(slices.Clone(args), env(nil), &stdout, &stderr); code != 2 || !strings.HasPrefix(stderr.String(), "edition: usage: ") {
+		if code := Run(slices.Clone(args), env(nil), &stdout, &stderr); code != 2 || !strings.HasPrefix(stderr.String(), "cadence: usage: ") {
 			t.Errorf("%q: exit %d, %q", args, code, stderr.String())
 		}
 	}

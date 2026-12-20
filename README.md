@@ -1,29 +1,29 @@
-<h1 align="center">edition</h1>
+<h1 align="center">cadence</h1>
 
 <p align="center">
-  <a href="https://github.com/whaaaley/edition/actions/workflows/release.yaml"><img src="https://github.com/whaaaley/edition/actions/workflows/release.yaml/badge.svg" alt="Release"></a>
-  <a href="https://pkg.go.dev/github.com/whaaaley/edition"><img src="https://pkg.go.dev/badge/github.com/whaaaley/edition.svg" alt="Go Reference"></a>
+  <a href="https://github.com/whaaaley/cadence/actions/workflows/release.yaml"><img src="https://github.com/whaaaley/cadence/actions/workflows/release.yaml/badge.svg" alt="Release"></a>
+  <a href="https://pkg.go.dev/github.com/whaaaley/cadence"><img src="https://pkg.go.dev/badge/github.com/whaaaley/cadence.svg" alt="Go Reference"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License: MIT"></a>
 </p>
 
-Edition is a command-line tool that picks a project's next version number from its [Conventional Commits](https://www.conventionalcommits.org/) and publishes it as a GitHub release.
+Cadence is a command-line tool that picks a project's next version number from its [Conventional Commits](https://www.conventionalcommits.org/) and publishes it as a GitHub release.
 
 ```sh
-edition next
+cadence next
 # v0.3.0
 ```
 
-Run `edition release` in GitHub Actions after the checks pass, and each push to the main branch becomes a release with the right number.
+Run `cadence release` in GitHub Actions after the checks pass, and each push to the main branch becomes a release with the right number.
 
 ## Background
 
 A version picked by hand is forgotten, or picked wrong, and one kept in a file has to be edited in the commit it describes.
-The commits already say what changed, so edition reads the number from them.
+The commits already say what changed, so cadence reads the number from them.
 
 A release can't be taken back, since package mirrors keep every version they have seen.
-Edition therefore refuses to publish whenever the history in front of it might be hiding a newer release, and it never moves or reuses a tag.
+Cadence therefore refuses to publish whenever the history in front of it might be hiding a newer release, and it never moves or reuses a tag.
 
-Edition reads commits with the parser of [motto](https://github.com/whaaaley/motto), which checks each commit as it is written, so the two never disagree on what a commit says.
+Cadence reads commits with the parser of [motto](https://github.com/whaaaley/motto), which checks each commit as it is written, so the two never disagree on what a commit says.
 
 ## Install
 
@@ -48,35 +48,35 @@ release:
         go-version: stable
     - env:
         GH_TOKEN: ${{ github.token }}
-      run: go run github.com/whaaaley/edition@v0.1.0 release
+      run: go run github.com/whaaaley/cadence@v0.1.0 release
 ```
 
 Keep `cancel-in-progress: false`, since a run cut short between the tag and the release leaves a tag with no release.
 GitHub keeps one run waiting and replaces it when a newer push lands, whose release then holds the commits of both.
 
-To run `edition next` on your own machine, install it with the Go version listed in [go.mod](go.mod), or later:
+To run `cadence next` on your own machine, install it with the Go version listed in [go.mod](go.mod), or later:
 
 ```sh
-go install github.com/whaaaley/edition@latest
+go install github.com/whaaaley/cadence@latest
 ```
 
-Edition runs `git`, and `edition release` runs [gh](https://cli.github.com/), which GitHub's runners come with.
+Cadence runs `git`, and `cadence release` runs [gh](https://cli.github.com/), which GitHub's runners come with.
 
 ## Usage
 
-`edition help` prints this page, and `edition --help` prints the same.
+`cadence help` prints this page, and `cadence --help` prints the same.
 
 ```
 NAME
-    edition - number and publish releases from Conventional Commits
+    cadence - number and publish releases from Conventional Commits
 
 SYNOPSIS
-    edition next [--stable]
-    edition release [--stable]
-    edition help
+    cadence next [--stable]
+    cadence release [--stable]
+    cadence help
 
 DESCRIPTION
-    Edition reads every commit since the newest release, the highest
+    Cadence reads every commit since the newest release, the highest
     vX.Y.Z tag, and counts on from it: a breaking change raises the
     major version, a feat the minor and anything else the patch.
     Before 1.0.0 a breaking change raises the minor version instead.
@@ -105,7 +105,7 @@ ENVIRONMENT
 
 EXIT STATUS
     0    the version was printed, and published by release
-    2    edition refused or failed, for the reason on stderr
+    2    cadence refused or failed, for the reason on stderr
 ```
 
 ## What it does
@@ -113,7 +113,7 @@ EXIT STATUS
 ### Picking the number
 
 The newest release is the highest tag of the form `vX.Y.Z`; any other tag, such as a prerelease's, is ignored.
-Edition reads every commit after it:
+Cadence reads every commit after it:
 
 | The commits hold | Before 1.0.0 | From 1.0.0 on |
 |---|---|---|
@@ -132,7 +132,7 @@ It changes nothing from then on, so it can stay in the workflow.
 
 ### Publishing it
 
-`edition release` creates the tag through GitHub's API, on the commit the checks ran on, and then the release, whose notes list the commits it holds.
+`cadence release` creates the tag through GitHub's API, on the commit the checks ran on, and then the release, whose notes list the commits it holds.
 GitHub refuses to create a tag that exists, so two runs at once can't publish one version twice.
 
 Running it again on a released commit publishes nothing and prints the same version.
@@ -141,7 +141,7 @@ A job that adds files to the release should likewise skip the files already ther
 
 ### Refusals
 
-Edition exits 2, publishes nothing and says why when:
+Cadence exits 2, publishes nothing and says why when:
 
 - the clone is shallow, so it may lack the newest release;
 - the newest release is not in this commit's history, so the commit is older or on another branch;
@@ -150,7 +150,7 @@ Edition exits 2, publishes nothing and says why when:
 - the version would be v2.0.0 or later and the module path in the commit's top-level `go.mod` does not end in that major version, without which Go could not install it;
 - the arguments are wrong, or `git` fails.
 
-`edition release` also refuses when:
+`cadence release` also refuses when:
 
 - it runs outside GitHub Actions, or `GITHUB_SHA` is not the commit checked out;
 - the release tags on GitHub and in the clone differ, in version or in commit;
@@ -163,9 +163,9 @@ Edition exits 2, publishes nothing and says why when:
 
 ### Size
 
-<img src="results-size.svg" width="100%" alt="Lines of code of edition">
+<img src="results-size.svg" width="100%" alt="Lines of code of cadence">
 
-The chart counts edition's own Go code, tests included, without blanks, comments or generated code.
+The chart counts cadence's own Go code, tests included, without blanks, comments or generated code.
 `scripts/loc.sh` draws it again from the tracked files.
 
 ## Project structure
@@ -178,9 +178,9 @@ src/
   version/                    reads, orders and raises version numbers
 SKILL.md                      rules for coding agents that set up or read releases
 AGENTS.md, CLAUDE.md          links to this README, for coding agents
-.canon/                       edition's rules, checked by canon
+.canon/                       cadence's rules, checked by canon
 .hooks/                       the maintainer's Git hooks
-.parity/                      which files edition keeps in step with its sibling projects
+.parity/                      which files cadence keeps in step with its sibling projects
 results-size.svg              the lines-of-code chart above
 scripts/
   check                       runs the lint, test and rule checks
@@ -198,11 +198,11 @@ Run each check from the repository's root:
 
 ## Releases
 
-Each push to `main` runs `.github/workflows/release.yaml`, which releases edition with its own source once the checks pass.
+Each push to `main` runs `.github/workflows/release.yaml`, which releases cadence with its own source once the checks pass.
 
 ## Code style
 
-Edition is written in Go with one dependency, motto's parser.
+Cadence is written in Go with one dependency, motto's parser.
 The code is formatted by `gofmt` and checked by `go vet`.
 
 ## Unsupported
@@ -210,7 +210,7 @@ The code is formatted by `gofmt` and checked by `go vet`.
 These were left out on purpose:
 
 - **Changelog files.** The release notes list the commits, and a file would need a commit of its own for each release.
-- **Prereleases, and several versions in one repository.** Nothing edition is built for needs them.
+- **Prereleases, and several versions in one repository.** Nothing cadence is built for needs them.
 - **A config file.** The commits decide the number, and `--stable` is the one choice left.
 
 ## Common issues
@@ -227,4 +227,4 @@ These were left out on purpose:
 
 ## License
 
-Edition is released under the [MIT license](LICENSE), copyright 2026 Dustin Dowell.
+Cadence is released under the [MIT license](LICENSE), copyright 2026 Dustin Dowell.

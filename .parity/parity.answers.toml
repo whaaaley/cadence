@@ -4,28 +4,28 @@
 [[files.".github/workflows/check.yaml".5ee18547040e]]
 why = "canon and parity run checks of their own, on more platforms or with Node."
 verdict = "project"
-behavior = "edition's CI runs edition's own checks, on one platform"
+behavior = "cadence's CI runs cadence's own checks, on one platform"
 
 [[files.".github/workflows/check.yaml".86ef50d44108]]
 why = "canon and parity run checks of their own, on more platforms or with Node."
 verdict = "project"
-behavior = "edition's CI runs edition's own checks, on one platform"
+behavior = "cadence's CI runs cadence's own checks, on one platform"
 [files.".github/workflows/release.yaml"]
 
 [[files.".github/workflows/release.yaml".2db22cc981f6]]
-why = "The workflow runs edition instead of a script of its own, and lets a release finish, so each sibling should take it up once edition is released."
+why = "The workflow runs cadence instead of a script of its own, and lets a release finish, so each sibling should take it up once cadence is released."
 verdict = "reference"
 
 [[files.".github/workflows/release.yaml".a3761125398b]]
-why = "The workflow runs edition instead of a script of its own, and lets a release finish, so each sibling should take it up once edition is released."
+why = "The workflow runs cadence instead of a script of its own, and lets a release finish, so each sibling should take it up once cadence is released."
 verdict = "reference"
 
 [[files.".github/workflows/release.yaml".c0d1a30ef9a5]]
-why = "The workflow runs edition instead of a script of its own, and lets a release finish, so each sibling should take it up once edition is released."
+why = "The workflow runs cadence instead of a script of its own, and lets a release finish, so each sibling should take it up once cadence is released."
 verdict = "reference"
 
 [[files.".github/workflows/release.yaml".e10750bbeb52]]
-why = "The workflow runs edition instead of a script of its own, and lets a release finish, so each sibling should take it up once edition is released."
+why = "The workflow runs cadence instead of a script of its own, and lets a release finish, so each sibling should take it up once cadence is released."
 verdict = "reference"
 [files.".hooks/commit-msg"]
 
@@ -37,9 +37,9 @@ verdict = "reference"
 [[files.".hooks/post-commit".file]]
 why = "parity alone keeps a post-commit that reruns its own check."
 verdict = "project"
-behavior = "edition runs no post-commit hook"
+behavior = "cadence runs no post-commit hook"
 [files.".parity/_shared.toml"]
 
 [[files.".parity/_shared.toml".91f38f4e6f6f]]
-why = "No sibling keeps scripts/ci once edition is released, so the entry goes from each with the script."
+why = "No sibling keeps scripts/ci once cadence is released, so the entry goes from each with the script."
 verdict = "reference"

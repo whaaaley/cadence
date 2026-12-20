@@ -1,4 +1,4 @@
-module github.com/whaaaley/edition
+module github.com/whaaaley/cadence
 
 go 1.27.4
 

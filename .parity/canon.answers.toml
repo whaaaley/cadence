@@ -4,33 +4,33 @@
 [[files.".github/workflows/check.yaml".8d10c93cf956]]
 why = "canon and parity run checks of their own, on more platforms or with Node."
 verdict = "project"
-behavior = "edition's CI runs edition's own checks, on one platform"
+behavior = "cadence's CI runs cadence's own checks, on one platform"
 
 [[files.".github/workflows/check.yaml".bb96fac52b78]]
 why = "canon and parity run checks of their own, on more platforms or with Node."
 verdict = "project"
-behavior = "edition's CI runs edition's own checks, on one platform"
+behavior = "cadence's CI runs cadence's own checks, on one platform"
 [files.".github/workflows/release.yaml"]
 
 [[files.".github/workflows/release.yaml".2db22cc981f6]]
-why = "The workflow runs edition instead of a script of its own, and lets a release finish, so each sibling should take it up once edition is released."
+why = "The workflow runs cadence instead of a script of its own, and lets a release finish, so each sibling should take it up once cadence is released."
 verdict = "reference"
 
 [[files.".github/workflows/release.yaml".a3761125398b]]
-why = "The workflow runs edition instead of a script of its own, and lets a release finish, so each sibling should take it up once edition is released."
+why = "The workflow runs cadence instead of a script of its own, and lets a release finish, so each sibling should take it up once cadence is released."
 verdict = "reference"
 
 [[files.".github/workflows/release.yaml".bc8252f462ef]]
-why = "edition installs with go install from the tag, so no later job builds or attaches a file."
+why = "cadence installs with go install from the tag, so no later job builds or attaches a file."
 verdict = "project"
-behavior = "edition's releases carry no binaries"
+behavior = "cadence's releases carry no binaries"
 
 [[files.".github/workflows/release.yaml".c0d1a30ef9a5]]
-why = "The workflow runs edition instead of a script of its own, and lets a release finish, so each sibling should take it up once edition is released."
+why = "The workflow runs cadence instead of a script of its own, and lets a release finish, so each sibling should take it up once cadence is released."
 verdict = "reference"
 
 [[files.".github/workflows/release.yaml".e10750bbeb52]]
-why = "The workflow runs edition instead of a script of its own, and lets a release finish, so each sibling should take it up once edition is released."
+why = "The workflow runs cadence instead of a script of its own, and lets a release finish, so each sibling should take it up once cadence is released."
 verdict = "reference"
 [files.".hooks/commit-msg"]
 
@@ -40,11 +40,11 @@ verdict = "reference"
 [files.".parity/_shared.toml"]
 
 [[files.".parity/_shared.toml".91f38f4e6f6f]]
-why = "No sibling keeps scripts/ci once edition is released, so the entry goes from each with the script."
+why = "No sibling keeps scripts/ci once cadence is released, so the entry goes from each with the script."
 verdict = "reference"
 [files."scripts/loc.sh"]
 
 [[files."scripts/loc.sh".86390b9d2877]]
 why = "Line 3 names each repo's own code and the tools it is compared with."
 verdict = "project"
-behavior = "edition's chart counts edition's Go code alone"
+behavior = "cadence's chart counts cadence's Go code alone"

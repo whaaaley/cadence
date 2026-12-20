@@ -3,7 +3,7 @@ package main
 import (
 	"os"
 
-	"github.com/whaaaley/edition/src/cli"
+	"github.com/whaaaley/cadence/src/cli"
 )
 
 func main() {
