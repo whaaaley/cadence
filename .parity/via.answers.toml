@@ -1,28 +1,13 @@
 [files]
 [files.".github/workflows/release.yaml"]
 
-[[files.".github/workflows/release.yaml".2db22cc981f6]]
-why = "The workflow runs cadence instead of a script of its own, and lets a release finish, so each sibling should take it up once cadence is released."
-verdict = "reference"
-
-[[files.".github/workflows/release.yaml".a3761125398b]]
-why = "The workflow runs cadence instead of a script of its own, and lets a release finish, so each sibling should take it up once cadence is released."
-verdict = "reference"
-
-[[files.".github/workflows/release.yaml".c0d1a30ef9a5]]
-why = "The workflow runs cadence instead of a script of its own, and lets a release finish, so each sibling should take it up once cadence is released."
-verdict = "reference"
-
-[[files.".github/workflows/release.yaml".e10750bbeb52]]
-why = "The workflow runs cadence instead of a script of its own, and lets a release finish, so each sibling should take it up once cadence is released."
-verdict = "reference"
+[[files.".github/workflows/release.yaml".dbd87fb13f4f]]
+why = "cadence releases itself from its own source, where the others run the release they pin."
+verdict = "project"
+behavior = "cadence is released by the code it releases"
 [files.".hooks/commit-msg"]
 
-[[files.".hooks/commit-msg".96b4e6940d85]]
-why = "The hook runs the Go checker, so a sibling needs no Deno and no clone of another repository, and each should take it up once motto is released."
-verdict = "reference"
-[files.".parity/_shared.toml"]
-
-[[files.".parity/_shared.toml".91f38f4e6f6f]]
-why = "No sibling keeps scripts/ci once cadence is released, so the entry goes from each with the script."
-verdict = "reference"
+[[files.".hooks/commit-msg".c87ee470645e]]
+why = "cadence names the motto release its go.mod requires, since a bare path would need motto's dependencies in its go.sum."
+verdict = "project"
+behavior = "cadence checks commits with the motto it depends on"
