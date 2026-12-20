@@ -175,7 +175,8 @@ func TestReleaseTagsThenPublishes(t *testing.T) {
 	if got, _ := edition(t, 0, "release"); got != "v0.3.0\n" {
 		t.Fatalf("printed %q", got)
 	}
-	want := "api repos/{owner}/{repo}/git/refs -f ref=refs/tags/v0.3.0 -f sha=" + head + "\n" +
+	want := "release view v0.2.6 --json isDraft,isPrerelease --jq .isDraft or .isPrerelease\n" +
+		"api repos/{owner}/{repo}/git/refs -f ref=refs/tags/v0.3.0 -f sha=" + head + "\n" +
 		"release create v0.3.0 --verify-tag --title Release v0.3.0 --notes-file -\n" + short[0] + " feat: b\n" + short[1] + " fix: a"
 	if got := calls(t, log); got != want {
 		t.Fatalf("gh was called with\n%s\nwant\n%s", got, want)
@@ -227,6 +228,7 @@ func TestReleaseAgainFinishesOrDoesNothing(t *testing.T) {
 		t.Fatalf("a tag with no release: called\n%s", got)
 	}
 	add(t, "fix: b")
+	refuses(t, "v0.1.1 has a tag and no release, so its own workflow run has to finish first", "release")
 	git(t, "tag", "v0.3.0")
 	push(t)
 	refuses(t, "v0.3.0 has a tag and no release, and its commits give v0.1.2", "release")

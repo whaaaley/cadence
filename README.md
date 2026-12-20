@@ -137,7 +137,7 @@ GitHub refuses to create a tag that exists, so two runs at once can't publish on
 
 Running it again on a released commit publishes nothing and prints the same version.
 When an earlier run made the tag and stopped before the release, running it again makes the release, once it finds that the commits still give that version.
-A job that adds files to the release should likewise skip the files already there.
+A job that adds files to the release should likewise skip the files already there, and replace one whose upload never finished.
 
 ### Refusals
 
@@ -153,7 +153,8 @@ Edition exits 2, publishes nothing and says why when:
 
 - it runs outside GitHub Actions, or `GITHUB_SHA` is not the commit checked out;
 - the release tags on GitHub and in the clone differ, in version or in commit;
-- this commit's release on GitHub is a draft or a prerelease;
+- the newest release on GitHub is a draft or a prerelease;
+- the newest tag has no release and sits on an earlier commit, whose own run has to finish it first;
 - this commit's tag has no release, and its commits give another version;
 - GitHub refuses the tag or the release.
 
@@ -218,6 +219,8 @@ These were left out on purpose:
 **`v1.5.0, the newest release, is not in this commit's history`.** A newer commit was released before this run got to it, or the release was made from another branch. Run the workflow on the newest commit of the main branch.
 
 **`the release tags here are not origin's`.** Another run released something after this clone was made, or the clone lacks a tag. Run the workflow again on the newest commit.
+
+**`v1.5.0 has a tag and no release, so its own workflow run has to finish first`.** A run stopped between the tag and the release. Run that commit's workflow again, then this one.
 
 **`gh api: exit status 1` with `Reference already exists`.** The tag was made after this clone was. Run the workflow again, which fetches it.
 

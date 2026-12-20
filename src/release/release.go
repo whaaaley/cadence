@@ -154,6 +154,18 @@ func installable(v version.Version) error {
 	return nil
 }
 
+// published reports whether the tag has a release on GitHub, and refuses one that is not out yet.
+func published(tag string) (bool, error) {
+	state, err := run("", "gh", "release", "view", tag, "--json", "isDraft,isPrerelease", "--jq", ".isDraft or .isPrerelease")
+	switch {
+	case err != nil && strings.Contains(err.Error(), "release not found"):
+		return false, nil
+	case err == nil && state != "false":
+		return false, fmt.Errorf("%s is a draft or a prerelease on GitHub", tag)
+	}
+	return err == nil, err
+}
+
 // Publish releases r on GitHub, or finishes a release whose tag an earlier run made.
 // It creates the tag first, which GitHub refuses when the tag exists, so two runs never share a version.
 func (r Release) Publish() error {
@@ -167,13 +179,16 @@ func (r Release) Publish() error {
 		return fmt.Errorf("the release tags here are not origin's, whose newest is %s at %q", newest, at)
 	}
 	tag := r.Version.String()
-	if r.tagged {
-		state, err := run("", "gh", "release", "view", tag, "--json", "isDraft,isPrerelease", "--jq", ".isDraft or .isPrerelease")
-		if err == nil && state != "false" {
-			return fmt.Errorf("%s is a draft or a prerelease on GitHub", tag)
-		}
-		if err == nil || !strings.Contains(err.Error(), "release not found") {
+	newest, at := r.tags.newest()
+	done := false
+	if at != "" {
+		if done, err = published(newest.String()); err != nil {
 			return err
+		}
+	}
+	if r.tagged {
+		if done {
+			return nil
 		}
 		delete(r.tags, r.Version)
 		made, err := count(r.tags, r.Head, r.stable)
@@ -184,6 +199,9 @@ func (r Release) Publish() error {
 			return fmt.Errorf("%s has a tag and no release, and its commits give %s", tag, made.Version)
 		}
 		r = made
+	} else if at != "" && !done {
+		// A wrong tag that was never checked could hide a breaking change from this release.
+		return fmt.Errorf("%s has a tag and no release, so its own workflow run has to finish first", newest)
 	} else if _, err := run("", "gh", "api", "repos/{owner}/{repo}/git/refs", "-f", "ref=refs/tags/"+tag, "-f", "sha="+r.Head); err != nil {
 		return err
 	}
