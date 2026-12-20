@@ -1,0 +1,43 @@
+version = 4
+gitignore = true
+ignore = [".git/**", ".saga/**", "PLAN.md", "TODO.md"]
+uses = []
+
+[keys]
+
+[[rule]]
+title = "edition reads commits with motto's parser alone"
+paths = ["src/**/*.go", "!src/**/*_test.go"]
+claims = [
+  { op = "not contains", value = "BREAKING" },
+]
+why = """
+motto checks commits and edition numbers releases from them, so both read a commit through one parser and never disagree on what it says.
+"""
+
+[[rule]]
+title = "The tag is created before the release, and never moved"
+paths = ["src/release/release.go"]
+claims = [
+  { op = "contains", value = "/git/refs\"" },
+  { op = "contains", value = "\"--verify-tag\"" },
+  { op = "not contains", value = "--force" },
+  { op = "not contains", value = "--delete" },
+  { op = "not contains", value = "--cleanup-tag" },
+]
+why = """
+GitHub refuses to create a tag that exists, where gh release create would reuse it, so creating the tag first keeps two runs from sharing a version.
+A package mirror keeps every version it has seen, so a tag that moved would leave two different copies under one number.
+"""
+
+[[rule]]
+title = "Only src/cli prints and picks exit codes"
+paths = ["src/release/release.go", "src/version/version.go"]
+claims = [
+  { op = "not contains", value = "os.Stderr" },
+  { op = "not contains", value = "os.Exit" },
+  { op = "not contains", value = "fmt.Print" },
+]
+why = """
+The other packages return what they found, and src/cli alone turns it into a reason line, a next: line and an exit code, so every refusal reads the same.
+"""

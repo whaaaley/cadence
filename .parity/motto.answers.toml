@@ -1,0 +1,13 @@
+[files]
+[files.".github/workflows/release.yaml"]
+
+[[files.".github/workflows/release.yaml".file]]
+why = "edition releases with its own source, and motto takes a release workflow once edition is released."
+verdict = "project"
+behavior = "edition's releases come from its own code"
+[files.".hooks/commit-msg"]
+
+[[files.".hooks/commit-msg".66e8f6932309]]
+why = "motto runs its own source, where edition runs the version it depends on."
+verdict = "project"
+behavior = "edition's commits are checked by motto"

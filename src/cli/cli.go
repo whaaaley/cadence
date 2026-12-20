@@ -1,0 +1,77 @@
+package cli
+
+import (
+	"fmt"
+	"io"
+	"slices"
+
+	"github.com/whaaaley/edition/src/release"
+)
+
+const page = `NAME
+    edition - number and publish releases from Conventional Commits
+
+SYNOPSIS
+    edition next [--stable]
+    edition release [--stable]
+    edition help
+
+DESCRIPTION
+    Edition reads every commit since the newest release, the highest
+    vX.Y.Z tag, and counts on from it: a breaking change raises the
+    major version, a feat the minor and anything else the patch.
+    Before 1.0.0 a breaking change raises the minor version instead.
+    The first release is v0.1.0.
+
+    next prints the version the commit checked out here would
+    release. release publishes it on GitHub and prints it. When the
+    commit is released already, both print that version, and release
+    publishes nothing new.
+
+OPTIONS
+    --stable
+        Make the next release of a 0.x project v1.0.0. It changes
+        nothing from then on.
+
+    help, --help
+        Print this page.
+
+ENVIRONMENT
+    GITHUB_SHA
+        The commit release may publish, which GitHub Actions sets.
+    GH_TOKEN
+        What gh signs in to GitHub with.
+
+EXIT STATUS
+    0    the version was printed, and published by release
+    2    edition refused or failed, for the reason on stderr
+`
+
+func Run(args []string, sha string, stdout, stderr io.Writer) int {
+	stop := func(reason, next string) int {
+		fmt.Fprintf(stderr, "edition: %s\nnext: %s\n", reason, next)
+		return 2
+	}
+	if len(args) == 1 && (args[0] == "help" || args[0] == "--help") {
+		fmt.Fprint(stdout, page)
+		return 0
+	}
+	stable := len(args) == 2 && args[1] == "--stable"
+	if len(args) != 1 && !stable || !slices.Contains([]string{"next", "release"}, args[0]) {
+		return stop("usage: edition next|release [--stable] | edition help", "run edition help for the full usage")
+	}
+	r, err := release.Next(stable)
+	if err != nil {
+		return stop(err.Error(), "fix what the line above names, then run edition again")
+	}
+	if args[0] == "release" {
+		if sha != r.Head {
+			return stop(fmt.Sprintf("GITHUB_SHA is %q, and the commit checked out here is %s", sha, r.Head), "run edition release in GitHub Actions, on the commit the checks ran on")
+		}
+		if err := r.Publish(); err != nil {
+			return stop(err.Error(), "run the workflow again, which finishes a release that stopped halfway")
+		}
+	}
+	fmt.Fprintln(stdout, r.Version)
+	return 0
+}

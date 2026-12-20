@@ -1,0 +1,211 @@
+<h1 align="center">edition</h1>
+
+<p align="center">
+  <a href="https://github.com/whaaaley/edition/actions/workflows/release.yaml"><img src="https://github.com/whaaaley/edition/actions/workflows/release.yaml/badge.svg" alt="Release"></a>
+  <a href="https://pkg.go.dev/github.com/whaaaley/edition"><img src="https://pkg.go.dev/badge/github.com/whaaaley/edition.svg" alt="Go Reference"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License: MIT"></a>
+</p>
+
+Edition is a command-line tool that picks a project's next version number from its [Conventional Commits](https://www.conventionalcommits.org/) and publishes it as a GitHub release.
+
+```sh
+edition next
+# v0.3.0
+```
+
+Run `edition release` in GitHub Actions after the checks pass, and each push to the main branch becomes a release with the right number.
+
+## Background
+
+A version picked by hand is forgotten, or picked wrong, and one kept in a file has to be edited in the commit it describes.
+The commits already say what changed, so edition reads the number from them.
+
+A release can't be taken back, since package mirrors keep every version they have seen.
+Edition therefore refuses to publish whenever the history in front of it might be hiding a newer release, and it never moves or reuses a tag.
+
+Edition reads commits with the parser of [motto](https://github.com/whaaaley/motto), which checks each commit as it is written, so the two never disagree on what a commit says.
+
+## Install
+
+In GitHub Actions nothing needs installing.
+Check out the whole history, set up Go, and run the version you want:
+
+```yaml
+release:
+  needs: check
+  concurrency:
+    group: release
+    cancel-in-progress: false
+  runs-on: ubuntu-latest
+  permissions:
+    contents: write
+  steps:
+    - uses: actions/checkout@v6
+      with:
+        fetch-depth: 0
+    - uses: actions/setup-go@v7
+      with:
+        go-version: stable
+    - env:
+        GH_TOKEN: ${{ github.token }}
+      run: go run github.com/whaaaley/edition@v0.1.0 release
+```
+
+Keep `cancel-in-progress: false`, since a run cut short between the tag and the release leaves a tag with no release.
+
+To run `edition next` on your own machine, install it with the Go version listed in [go.mod](go.mod), or later:
+
+```sh
+go install github.com/whaaaley/edition@latest
+```
+
+Edition runs `git`, and `edition release` runs [gh](https://cli.github.com/), which GitHub's runners come with.
+
+## Usage
+
+`edition help` prints this page, and `edition --help` prints the same.
+
+```
+NAME
+    edition - number and publish releases from Conventional Commits
+
+SYNOPSIS
+    edition next [--stable]
+    edition release [--stable]
+    edition help
+
+DESCRIPTION
+    Edition reads every commit since the newest release, the highest
+    vX.Y.Z tag, and counts on from it: a breaking change raises the
+    major version, a feat the minor and anything else the patch.
+    Before 1.0.0 a breaking change raises the minor version instead.
+    The first release is v0.1.0.
+
+    next prints the version the commit checked out here would
+    release. release publishes it on GitHub and prints it. When the
+    commit is released already, both print that version, and release
+    publishes nothing new.
+
+OPTIONS
+    --stable
+        Make the next release of a 0.x project v1.0.0. It changes
+        nothing from then on.
+
+    help, --help
+        Print this page.
+
+ENVIRONMENT
+    GITHUB_SHA
+        The commit release may publish, which GitHub Actions sets.
+    GH_TOKEN
+        What gh signs in to GitHub with.
+
+EXIT STATUS
+    0    the version was printed, and published by release
+    2    edition refused or failed, for the reason on stderr
+```
+
+## What it does
+
+### Picking the number
+
+The newest release is the highest tag of the form `vX.Y.Z`; any other tag, such as a prerelease's, is ignored.
+Edition reads every commit after it:
+
+| The commits hold | Before 1.0.0 | From 1.0.0 on |
+|---|---|---|
+| a breaking change | minor | major |
+| a `feat` | minor | minor |
+| anything else | patch | patch |
+
+A breaking change is a `!` before the colon or a `BREAKING CHANGE` footer.
+A commit that is not a Conventional Commit, such as a merge, counts as anything else.
+With no release yet, the first is v0.1.0.
+
+Once a project is ready to promise that only a major release breaks its users, pass `--stable`, which makes the next release v1.0.0.
+It changes nothing from then on, so it can stay in the workflow.
+
+### Publishing it
+
+`edition release` creates the tag through GitHub's API, on the commit the checks ran on, and then the release, whose notes list the commits it holds.
+GitHub refuses to create a tag that exists, so two runs at once can't publish one version twice.
+
+Running it again on a released commit publishes nothing and prints the same version.
+When an earlier run made the tag and stopped before the release, running it again makes the release.
+
+### Refusals
+
+Edition exits 2, publishes nothing and says why when:
+
+- the clone is shallow, so it may lack the newest release;
+- the newest release is not in this commit's history, so the commit is older or on another branch;
+- a number in a release's tag has more than nine digits;
+- the version would be v2.0.0 or later and the module path in `go.mod` does not end in that major version, without which Go could not install it;
+- `GITHUB_SHA` is not the commit checked out, for `edition release`;
+- GitHub refuses the tag or the release.
+
+## Performance
+
+### Size
+
+<img src="results-size.svg" width="100%" alt="Lines of code of edition">
+
+The chart counts edition's own Go code, tests included, without blanks, comments or generated code.
+`scripts/loc.sh` draws it again from the tracked files.
+
+## Project structure
+
+```
+main.go                       entry point
+src/
+  cli/                        the command, its usage page and its exit codes
+  release/                    reads the history, picks the version and publishes it
+  version/                    reads, orders and raises version numbers
+SKILL.md                      rules for coding agents that set up or read releases
+AGENTS.md, CLAUDE.md          links to this README, for coding agents
+.canon/                       edition's rules, checked by canon
+.hooks/                       the maintainer's Git hooks
+.parity/                      which files edition keeps in step with its sibling projects
+results-size.svg              the lines-of-code chart above
+scripts/
+  check                       runs the lint, test and rule checks
+  loc.sh                      draws results-size.svg
+.github/workflows/            runs the checks, and releases main once they pass
+```
+
+## Testing instructions
+
+Run each check from the repository's root:
+
+- `scripts/check lint` checks formatting with `gofmt`, runs `go vet ./...` for Linux, macOS and Windows, and fails when `results-size.svg` shows a different line count from the tracked files.
+- `scripts/check test` runs `go test ./...`, which builds real repositories in temporary folders and stands a script in for `gh`, so no test reaches GitHub.
+- `scripts/check decisions` runs [canon](https://github.com/whaaaley/canon) on the rules in `.canon/`.
+
+## Releases
+
+Each push to `main` runs `.github/workflows/release.yaml`, which releases edition with its own source once the checks pass.
+
+## Code style
+
+Edition is written in Go with one dependency, motto's parser.
+The code is formatted by `gofmt` and checked by `go vet`.
+
+## Unsupported
+
+These were left out on purpose:
+
+- **Changelog files.** The release notes list the commits, and a file would need a commit of its own for each release.
+- **Prereleases, and several versions in one repository.** Nothing edition is built for needs them.
+- **A config file.** The commits decide the number, and `--stable` is the one choice left.
+
+## Common issues
+
+**`this clone is shallow`.** `actions/checkout` fetches one commit by default; set `fetch-depth: 0`.
+
+**`v1.5.0, the newest release, is not in this commit's history`.** A newer commit was released before this run got to it, or the release was made from another branch. Run the workflow on the newest commit of the main branch.
+
+**`gh api: exit status 1` with `Reference already exists`.** The tag was made after this clone was. Run the workflow again, which fetches it.
+
+## License
+
+Edition is released under the [MIT license](LICENSE), copyright 2026 Dustin Dowell.

@@ -1,0 +1,215 @@
+//go:build unix
+
+package cli
+
+import (
+	"bytes"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+)
+
+func git(t *testing.T, args ...string) string {
+	t.Helper()
+	out, err := exec.Command("git", args...).CombinedOutput()
+	if err != nil {
+		t.Fatalf("git %q: %v\n%s", args, err, out)
+	}
+	return strings.TrimSpace(string(out))
+}
+
+func write(t *testing.T, name, text string) {
+	t.Helper()
+	if err := os.WriteFile(name, []byte(text), 0o755); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// project enters a new repository of one commit, with a gh that logs each call and fails those whose words FAIL matches.
+func project(t *testing.T) (log string) {
+	t.Helper()
+	bin := t.TempDir()
+	log = filepath.Join(bin, "log")
+	write(t, filepath.Join(bin, "gh"), "#!/bin/sh\necho \"$*\" >>\""+log+"\"\nif [ \"$2\" = create ]; then cat >>\""+log+"\"; fi\nif [ -n \"$FAIL\" ] && echo \"$*\" | grep -q \"$FAIL\"; then echo refused >&2; exit 1; fi\n")
+	t.Setenv("PATH", bin+string(filepath.ListSeparator)+os.Getenv("PATH"))
+	t.Setenv("FAIL", "")
+	for key, value := range map[string]string{"GIT_CONFIG_GLOBAL": os.DevNull, "GIT_CONFIG_NOSYSTEM": "1", "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.com", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@example.com"} {
+		t.Setenv(key, value)
+	}
+	t.Chdir(t.TempDir())
+	git(t, "init", "-q", "-b", "main")
+	add(t, "chore: start")
+	return log
+}
+
+func add(t *testing.T, messages ...string) {
+	t.Helper()
+	for _, message := range messages {
+		git(t, "commit", "-q", "--allow-empty", "--cleanup=verbatim", "-m", message)
+	}
+}
+
+func edition(t *testing.T, code int, args ...string) (string, string) {
+	t.Helper()
+	var stdout, stderr bytes.Buffer
+	if got := Run(args, git(t, "rev-parse", "HEAD"), &stdout, &stderr); got != code {
+		t.Fatalf("%q: exit %d, not %d: %s", args, got, code, stderr.String())
+	}
+	return stdout.String(), stderr.String()
+}
+
+func refuses(t *testing.T, want string, args ...string) {
+	t.Helper()
+	if stdout, stderr := edition(t, 2, args...); stdout != "" || !strings.HasPrefix(stderr, "edition: "+want) || !strings.Contains(stderr, "\nnext: ") {
+		t.Fatalf("%q: stdout %q, stderr %q; want %q", args, stdout, stderr, want)
+	}
+}
+
+func calls(t *testing.T, log string) string {
+	t.Helper()
+	text, err := os.ReadFile(log)
+	if err != nil && !os.IsNotExist(err) {
+		t.Fatal(err)
+	}
+	return string(text)
+}
+
+func TestNextNumbersFromTheCommits(t *testing.T) {
+	for _, c := range []struct {
+		tags    []string
+		commits []string
+		want    string
+	}{
+		{nil, []string{"feat!: a"}, "v0.1.0"},
+		{[]string{"v1.0.0-rc.1", "nightly", "v1"}, []string{"fix: a"}, "v0.1.0"},
+		{[]string{"v0.2.9", "v0.2.10"}, []string{"fix: a", "docs: b"}, "v0.2.11"},
+		{[]string{"v0.2.6"}, []string{"fix: a", "Feat(cli): b", "chore: c"}, "v0.3.0"},
+		{[]string{"v0.2.6"}, []string{"feat: a", "fix: b\n\nwhy\n\nBREAKING CHANGE: c", "fix: d"}, "v0.3.0"},
+		{[]string{"v1.4.2"}, []string{"Merge branch 'a'", "said feat: a"}, "v1.4.3"},
+		{[]string{"v1.4.2"}, []string{"fix: a", "feat: b"}, "v1.5.0"},
+	} {
+		project(t)
+		for _, tag := range c.tags {
+			git(t, "tag", tag)
+		}
+		add(t, c.commits...)
+		if got, _ := edition(t, 0, "next"); got != c.want+"\n" {
+			t.Errorf("after %q, %q: got %q, want %s", c.tags, c.commits, got, c.want)
+		}
+	}
+}
+
+func TestStableMakesTheFirstMajorRelease(t *testing.T) {
+	project(t)
+	if got, _ := edition(t, 0, "next", "--stable"); got != "v1.0.0\n" {
+		t.Fatalf("with no release: %q", got)
+	}
+	git(t, "tag", "v1.0.0")
+	add(t, "fix: a")
+	if got, _ := edition(t, 0, "next", "--stable"); got != "v1.0.1\n" {
+		t.Fatalf("after v1.0.0: %q", got)
+	}
+}
+
+func TestNextRefuses(t *testing.T) {
+	project(t)
+	git(t, "tag", "v1.4.2")
+	add(t, "feat!: a")
+	if got, _ := edition(t, 0, "next"); got != "v2.0.0\n" {
+		t.Fatalf("a project with no go.mod: %q", got)
+	}
+	write(t, "go.mod", "module example.com/x\n")
+	refuses(t, "v2.0.0 needs the module path in go.mod, and every import of it, to end in /v2", "next")
+	write(t, "go.mod", "module example.com/x/v2 // moved\n")
+	if got, _ := edition(t, 0, "next"); got != "v2.0.0\n" {
+		t.Fatalf("a moved module: %q", got)
+	}
+	from, err := os.Getwd()
+	if err != nil {
+		t.Fatal(err)
+	}
+	clone := filepath.Join(t.TempDir(), "clone")
+	git(t, "clone", "-q", "--depth", "1", "file://"+from, clone)
+	t.Chdir(clone)
+	refuses(t, "this clone is shallow", "next")
+	t.Chdir(from)
+	git(t, "tag", "v1.5.0")
+	git(t, "checkout", "-q", "HEAD^")
+	add(t, "fix: elsewhere")
+	refuses(t, "v1.5.0, the newest release, is not in this commit's history", "next")
+	git(t, "tag", "v1.5.1000000000")
+	refuses(t, "v1.5.1000000000 has a number too large to count on from", "next")
+	t.Chdir(t.TempDir())
+	var stdout, stderr bytes.Buffer
+	if code := Run([]string{"next"}, "", &stdout, &stderr); code != 2 || !strings.HasPrefix(stderr.String(), "edition: git rev-parse: ") {
+		t.Fatalf("outside a repository: exit %d, %q", code, stderr.String())
+	}
+}
+
+func TestReleaseTagsThenPublishes(t *testing.T) {
+	log := project(t)
+	git(t, "tag", "v0.2.6")
+	add(t, "fix: a", "feat: b")
+	head, short := git(t, "rev-parse", "HEAD"), strings.Fields(git(t, "log", "--format=%h", "-2"))
+	if got, _ := edition(t, 0, "release"); got != "v0.3.0\n" {
+		t.Fatalf("printed %q", got)
+	}
+	want := "api repos/{owner}/{repo}/git/refs -f ref=refs/tags/v0.3.0 -f sha=" + head + "\n" +
+		"release create v0.3.0 --verify-tag --title Release v0.3.0 --notes-file -\n" + short[0] + " feat: b\n" + short[1] + " fix: a"
+	if got := calls(t, log); got != want {
+		t.Fatalf("gh was called with\n%s\nwant\n%s", got, want)
+	}
+}
+
+func TestReleaseNeverReusesAVersion(t *testing.T) {
+	log := project(t)
+	t.Setenv("FAIL", "git/refs")
+	refuses(t, "gh api: exit status 1: refused", "release")
+	if strings.Contains(calls(t, log), "release create") {
+		t.Fatal("a taken tag was released")
+	}
+	var stdout, stderr bytes.Buffer
+	for _, sha := range []string{"", strings.Repeat("a", 40)} {
+		if code := Run([]string{"release"}, sha, &stdout, &stderr); code != 2 || !strings.HasPrefix(stderr.String(), "edition: GITHUB_SHA is ") {
+			t.Fatalf("GITHUB_SHA %q: exit %d, %q", sha, code, stderr.String())
+		}
+	}
+	if got := calls(t, log); strings.Count(got, "\n") != 1 {
+		t.Fatalf("another commit reached GitHub:\n%s", got)
+	}
+}
+
+func TestReleaseAgainFinishesOrDoesNothing(t *testing.T) {
+	log := project(t)
+	git(t, "tag", "v0.1.0")
+	add(t, "fix: a")
+	git(t, "tag", "v0.1.1")
+	if got, _ := edition(t, 0, "release"); got != "v0.1.1\n" || calls(t, log) != "release view v0.1.1\n" {
+		t.Fatalf("a released commit: printed %q, called\n%s", got, calls(t, log))
+	}
+	t.Setenv("FAIL", "release view")
+	if got, _ := edition(t, 0, "release"); got != "v0.1.1\n" {
+		t.Fatalf("a tag with no release: printed %q", got)
+	}
+	if got := calls(t, log); strings.Contains(got, "git/refs") || !strings.Contains(got, "release create v0.1.1 ") || !strings.HasSuffix(got, " fix: a") {
+		t.Fatalf("a tag with no release: called\n%s", got)
+	}
+	t.Setenv("FAIL", "release")
+	refuses(t, "gh release: exit status 1: refused", "release")
+}
+
+func TestUsage(t *testing.T) {
+	var stdout, stderr bytes.Buffer
+	if code := Run([]string{"help"}, "", &stdout, &stderr); code != 0 || stdout.String() != page {
+		t.Fatalf("help: exit %d", code)
+	}
+	for _, args := range [][]string{nil, {"publish"}, {"next", "--bogus"}, {"--stable"}, {"next", "--stable", "x"}} {
+		stderr.Reset()
+		if code := Run(slices.Clone(args), "", &stdout, &stderr); code != 2 || !strings.HasPrefix(stderr.String(), "edition: usage: ") {
+			t.Errorf("%q: exit %d, %q", args, code, stderr.String())
+		}
+	}
+}
