@@ -137,12 +137,22 @@ func TestNextRefuses(t *testing.T) {
 		t.Fatalf("a project with no go.mod: %q", got)
 	}
 	write(t, "go.mod", "module example.com/x\n")
+	git(t, "add", "go.mod")
+	add(t, "build: start a module")
+	if err := os.Mkdir("sub", 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Chdir("sub")
 	refuses(t, "v2.0.0 needs the module path in go.mod, and every import of it, to end in /v2", "next")
 	git(t, "tag", "v2.0.0")
 	refuses(t, "v2.0.0 needs the module path in go.mod", "next")
 	refuses(t, "v2.0.0 needs the module path in go.mod", "release")
 	git(t, "tag", "-d", "v2.0.0")
+	t.Chdir("..")
 	write(t, "go.mod", "module example.com/x/v2 // moved\n")
+	refuses(t, "v2.0.0 needs the module path in go.mod", "next")
+	git(t, "add", "go.mod")
+	add(t, "build: move the module")
 	if got, _ := edition(t, 0, "next"); got != "v2.0.0\n" {
 		t.Fatalf("a moved module: %q", got)
 	}
@@ -242,6 +252,10 @@ func TestReleaseAgainFinishesOrDoesNothing(t *testing.T) {
 	push(t)
 	t.Setenv("FAIL", "release view v0.3.0")
 	refuses(t, "v0.3.0 has a tag and no release, and its commits give v0.1.2", "release")
+	git(t, "tag", "v0.3.1")
+	push(t)
+	t.Setenv("FAIL", "release view v0.3.1")
+	refuses(t, "v0.3.0 already is a release of this commit", "release")
 }
 
 func TestReleaseAsksOriginForItsNewestRelease(t *testing.T) {

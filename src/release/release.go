@@ -4,9 +4,7 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
-	"io/fs"
 	"maps"
-	"os"
 	"os/exec"
 	"regexp"
 	"slices"
@@ -56,7 +54,7 @@ func Next(stable bool) (Release, error) {
 		return Release{}, err
 	}
 	if newest, at := local.newest(); at == head {
-		return Release{Version: newest, Head: head, tags: local, tagged: true, stable: stable}, installable(newest)
+		return Release{Version: newest, Head: head, tags: local, tagged: true, stable: stable}, installable(newest, head)
 	}
 	return count(local, head, stable)
 }
@@ -96,7 +94,9 @@ func (t tags) newest() (version.Version, string) {
 // count numbers head from every commit since the newest of the releases given.
 func count(releases tags, head string, stable bool) (Release, error) {
 	r := Release{Version: version.Version{Minor: 1}, Head: head, tags: releases, commits: head, stable: stable}
-	if newest, from := releases.newest(); from != "" {
+	if newest, from := releases.newest(); from == head {
+		return Release{}, fmt.Errorf("%s already is a release of this commit", newest)
+	} else if from != "" {
 		if _, err := git("merge-base", "--is-ancestor", from, head); err != nil {
 			if exit := new(exec.ExitError); errors.As(err, &exit) && exit.ExitCode() == 1 {
 				return Release{}, fmt.Errorf("%s, the newest release, is not in this commit's history", newest)
@@ -117,7 +117,7 @@ func count(releases tags, head string, stable bool) (Release, error) {
 	if _, _, err := version.Parse(r.Version.String()); err != nil {
 		return Release{}, err
 	}
-	return r, installable(r.Version)
+	return r, installable(r.Version, head)
 }
 
 func bump(messages []string) version.Bump {
@@ -137,18 +137,19 @@ func bump(messages []string) version.Bump {
 var module = regexp.MustCompile(`(?m)^module\s+"?([^\s"]+)`)
 
 // installable refuses a major version nobody could install, since Go finds version 2 and later only under a module path that ends in that number.
-func installable(v version.Version) error {
+func installable(v version.Version, head string) error {
 	if v.Major < 2 {
 		return nil
 	}
-	text, err := os.ReadFile("go.mod")
-	if errors.Is(err, fs.ErrNotExist) {
-		return nil
+	entry, err := git("ls-tree", "--full-tree", head, "go.mod")
+	if entry == "" || err != nil {
+		return err
 	}
+	text, err := git("cat-file", "blob", strings.Fields(entry)[2])
 	if err != nil {
 		return err
 	}
-	if m, suffix := module.FindSubmatch(text), fmt.Sprintf("/v%d", v.Major); m == nil || !strings.HasSuffix(string(m[1]), suffix) {
+	if m, suffix := module.FindStringSubmatch(text), fmt.Sprintf("/v%d", v.Major); m == nil || !strings.HasSuffix(m[1], suffix) {
 		return fmt.Errorf("%s needs the module path in go.mod, and every import of it, to end in %s", v, suffix)
 	}
 	return nil
