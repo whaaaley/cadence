@@ -33,10 +33,11 @@ func project(t *testing.T) (log string) {
 	t.Helper()
 	bin := t.TempDir()
 	log = filepath.Join(bin, "log")
-	write(t, filepath.Join(bin, "gh"), "#!/bin/sh\necho \"$*\" >>\""+log+"\"\nif [ \"$2\" = create ]; then cat >>\""+log+"\"; fi\nif [ -n \"$FAIL\" ] && echo \"$*\" | grep -q \"$FAIL\"; then echo \"${SAYS:-refused}\" >&2; exit 1; fi\n")
+	write(t, filepath.Join(bin, "gh"), "#!/bin/sh\necho \"$*\" >>\""+log+"\"\nif [ \"$2\" = view ]; then echo \"${STATE:-false}\"; fi\nif [ \"$2\" = create ]; then cat >>\""+log+"\"; fi\nif [ -n \"$FAIL\" ] && echo \"$*\" | grep -q \"$FAIL\"; then echo \"${SAYS:-refused}\" >&2; exit 1; fi\n")
 	t.Setenv("PATH", bin+string(filepath.ListSeparator)+os.Getenv("PATH"))
 	t.Setenv("FAIL", "")
 	t.Setenv("SAYS", "")
+	t.Setenv("STATE", "")
 	for key, value := range map[string]string{"GIT_CONFIG_GLOBAL": os.DevNull, "GIT_CONFIG_NOSYSTEM": "1", "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.com", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@example.com"} {
 		t.Setenv(key, value)
 	}
@@ -61,10 +62,14 @@ func add(t *testing.T, messages ...string) {
 	}
 }
 
+func env(values map[string]string) func(string) string {
+	return func(key string) string { return values[key] }
+}
+
 func edition(t *testing.T, code int, args ...string) (string, string) {
 	t.Helper()
 	var stdout, stderr bytes.Buffer
-	if got := Run(args, git(t, "rev-parse", "HEAD"), &stdout, &stderr); got != code {
+	if got := Run(args, env(map[string]string{"GITHUB_ACTIONS": "true", "GITHUB_SHA": git(t, "rev-parse", "HEAD")}), &stdout, &stderr); got != code {
 		t.Fatalf("%q: exit %d, not %d: %s", args, got, code, stderr.String())
 	}
 	return stdout.String(), stderr.String()
@@ -156,7 +161,7 @@ func TestNextRefuses(t *testing.T) {
 	refuses(t, "v1.4.1000000000 has a number too large to count on from", "next")
 	t.Chdir(t.TempDir())
 	var stdout, stderr bytes.Buffer
-	if code := Run([]string{"next"}, "", &stdout, &stderr); code != 2 || !strings.HasPrefix(stderr.String(), "edition: git rev-parse: ") {
+	if code := Run([]string{"next"}, env(nil), &stdout, &stderr); code != 2 || !strings.HasPrefix(stderr.String(), "edition: git rev-parse: ") {
 		t.Fatalf("outside a repository: exit %d, %q", code, stderr.String())
 	}
 }
@@ -184,10 +189,16 @@ func TestReleaseNeverReusesAVersion(t *testing.T) {
 	if strings.Contains(calls(t, log), "release create") {
 		t.Fatal("a taken tag was released")
 	}
-	var stdout, stderr bytes.Buffer
-	for _, sha := range []string{"", strings.Repeat("a", 40)} {
-		if code := Run([]string{"release"}, sha, &stdout, &stderr); code != 2 || !strings.HasPrefix(stderr.String(), "edition: GITHUB_SHA is ") {
-			t.Fatalf("GITHUB_SHA %q: exit %d, %q", sha, code, stderr.String())
+	head := git(t, "rev-parse", "HEAD")
+	for _, c := range []struct{ actions, sha, want string }{
+		{"", head, "release runs only in GitHub Actions"},
+		{"true", "", "GITHUB_SHA is "},
+		{"true", strings.Repeat("a", 40), "GITHUB_SHA is "},
+	} {
+		var stdout, stderr bytes.Buffer
+		code := Run([]string{"release"}, env(map[string]string{"GITHUB_ACTIONS": c.actions, "GITHUB_SHA": c.sha, "GH_TOKEN": "t"}), &stdout, &stderr)
+		if code != 2 || stdout.Len() > 0 || !strings.HasPrefix(stderr.String(), "edition: "+c.want) {
+			t.Fatalf("%+v: exit %d, %q", c, code, stderr.String())
 		}
 	}
 	if got := calls(t, log); strings.Count(got, "\n") != 1 {
@@ -201,9 +212,11 @@ func TestReleaseAgainFinishesOrDoesNothing(t *testing.T) {
 	add(t, "fix: a")
 	git(t, "tag", "v0.1.1")
 	push(t)
-	if got, _ := edition(t, 0, "release"); got != "v0.1.1\n" || calls(t, log) != "release view v0.1.1\n" {
+	if got, _ := edition(t, 0, "release"); got != "v0.1.1\n" || calls(t, log) != "release view v0.1.1 --json isDraft,isPrerelease --jq .isDraft or .isPrerelease\n" {
 		t.Fatalf("a released commit: printed %q, called\n%s", got, calls(t, log))
 	}
+	t.Setenv("STATE", "true")
+	refuses(t, "v0.1.1 is a draft or a prerelease on GitHub", "release")
 	t.Setenv("FAIL", "release view")
 	refuses(t, "gh release: exit status 1: refused", "release")
 	t.Setenv("SAYS", "release not found")
@@ -225,14 +238,16 @@ func TestReleaseAsksOriginForItsNewestRelease(t *testing.T) {
 	add(t, "fix: a")
 	push(t)
 	git(t, "push", "-q", "origin", "HEAD:refs/tags/v0.2.0")
-	refuses(t, "origin's newest release is \"v0.2.0 at ", "release")
+	refuses(t, "the release tags here are not origin's, whose newest is v0.2.0 at ", "release")
 	git(t, "tag", "v0.2.0", "HEAD^")
-	refuses(t, "origin's newest release is \"v0.2.0 at ", "release")
+	refuses(t, "the release tags here are not origin's, whose newest is v0.2.0 at ", "release")
 	git(t, "tag", "-f", "v0.2.0", "HEAD")
 	git(t, "push", "-q", "-f", "origin", "HEAD^:refs/tags/v0.2.0")
-	refuses(t, "origin's newest release is \"v0.2.0 at ", "release")
+	refuses(t, "the release tags here are not origin's, whose newest is v0.2.0 at ", "release")
 	git(t, "push", "-q", "-f", "origin", "HEAD:refs/tags/v0.2.0", "HEAD:refs/tags/v0.2.1")
-	refuses(t, "origin's newest release is \"v0.2.1 at ", "release")
+	refuses(t, "the release tags here are not origin's, whose newest is v0.2.1 at ", "release")
+	git(t, "push", "-q", "--delete", "origin", "v0.2.1", "v0.1.0")
+	refuses(t, "the release tags here are not origin's, whose newest is v0.2.0 at ", "release")
 	git(t, "remote", "remove", "origin")
 	refuses(t, "git ls-remote: ", "release")
 	if got := calls(t, log); got != "" {
@@ -242,12 +257,12 @@ func TestReleaseAsksOriginForItsNewestRelease(t *testing.T) {
 
 func TestUsage(t *testing.T) {
 	var stdout, stderr bytes.Buffer
-	if code := Run([]string{"help"}, "", &stdout, &stderr); code != 0 || stdout.String() != page {
+	if code := Run([]string{"help"}, env(nil), &stdout, &stderr); code != 0 || stdout.String() != page {
 		t.Fatalf("help: exit %d", code)
 	}
 	for _, args := range [][]string{nil, {"publish"}, {"next", "--bogus"}, {"--stable"}, {"next", "--stable", "x"}} {
 		stderr.Reset()
-		if code := Run(slices.Clone(args), "", &stdout, &stderr); code != 2 || !strings.HasPrefix(stderr.String(), "edition: usage: ") {
+		if code := Run(slices.Clone(args), env(nil), &stdout, &stderr); code != 2 || !strings.HasPrefix(stderr.String(), "edition: usage: ") {
 			t.Errorf("%q: exit %d, %q", args, code, stderr.String())
 		}
 	}

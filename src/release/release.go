@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"maps"
 	"os"
 	"os/exec"
 	"regexp"
@@ -19,10 +20,9 @@ import (
 type Release struct {
 	Version version.Version
 	Head    string
-	newest  string            // the newest release in this clone and its commit, as remote gives them
-	earlier []version.Version // every release before this one
-	commits string            // the range it holds
-	tagged  bool              // this commit already carries its tag
+	tags    tags   // every release tag in this clone
+	tagged  bool   // this commit already carries its tag
+	commits string // the range it holds
 	stable  bool
 }
 
@@ -51,45 +51,59 @@ func Next(stable bool) (Release, error) {
 	if err != nil {
 		return Release{}, err
 	}
-	releases, err := tags()
+	local, err := readTags("for-each-ref", "--format=%(objectname)%09%(refname)%0a%(*objectname)%09%(refname)^{}", "refs/tags/v*")
 	if err != nil {
 		return Release{}, err
 	}
-	if len(releases) > 0 {
-		newest := releases[len(releases)-1]
-		tagged, err := commitOf(newest)
-		if err != nil {
-			return Release{}, err
-		}
-		if tagged == head {
-			return Release{Version: newest, Head: head, newest: at(newest, head), earlier: releases[:len(releases)-1], tagged: true, stable: stable}, nil
-		}
+	if newest, at := local.newest(); at == head {
+		return Release{Version: newest, Head: head, tags: local, tagged: true, stable: stable}, nil
 	}
-	return count(releases, head, stable)
+	return count(local, head, stable)
 }
 
-func at(v version.Version, id string) string { return v.String() + " at " + id }
+// tags holds the commit of every release tag.
+type tags map[version.Version]string
 
-func commitOf(v version.Version) (string, error) {
-	return git("rev-parse", "--verify", "refs/tags/"+v.String()+"^{commit}")
+// readTags reads lines of an id and a ref, where an annotated tag has a second line, ending in ^{}, with the commit it points at.
+func readTags(args ...string) (tags, error) {
+	list, err := git(args...)
+	if err != nil {
+		return nil, err
+	}
+	found := tags{}
+	for line := range strings.SplitSeq(list, "\n") {
+		id, ref, _ := strings.Cut(line, "\trefs/tags/")
+		v, release, err := version.Parse(strings.TrimSuffix(ref, "^{}"))
+		if err != nil {
+			return nil, err
+		}
+		if release && id != "" {
+			found[v] = id
+		}
+	}
+	return found, nil
+}
+
+// newest gives no commit when there is no release.
+func (t tags) newest() (version.Version, string) {
+	if len(t) == 0 {
+		return version.Version{}, ""
+	}
+	v := slices.MaxFunc(slices.Collect(maps.Keys(t)), version.Compare)
+	return v, t[v]
 }
 
 // count numbers head from every commit since the newest of the releases given.
-func count(releases []version.Version, head string, stable bool) (Release, error) {
-	r := Release{Version: version.Version{Minor: 1}, Head: head, earlier: releases, commits: head, stable: stable}
-	if len(releases) > 0 {
-		newest := releases[len(releases)-1]
-		from, err := commitOf(newest)
-		if err != nil {
-			return Release{}, err
-		}
+func count(releases tags, head string, stable bool) (Release, error) {
+	r := Release{Version: version.Version{Minor: 1}, Head: head, tags: releases, commits: head, stable: stable}
+	if newest, from := releases.newest(); from != "" {
 		if _, err := git("merge-base", "--is-ancestor", from, head); err != nil {
 			if exit := new(exec.ExitError); errors.As(err, &exit) && exit.ExitCode() == 1 {
 				return Release{}, fmt.Errorf("%s, the newest release, is not in this commit's history", newest)
 			}
 			return Release{}, err
 		}
-		r.newest, r.commits = at(newest, from), from+".."+head
+		r.commits = from + ".." + head
 		// NUL is the one byte no message can hold.
 		log, err := git("log", "--no-show-signature", "-z", "--format=%B", r.commits)
 		if err != nil {
@@ -104,25 +118,6 @@ func count(releases []version.Version, head string, stable bool) (Release, error
 		return Release{}, err
 	}
 	return r, installable(r.Version)
-}
-
-func tags() ([]version.Version, error) {
-	list, err := git("tag", "--list", "v*")
-	if err != nil {
-		return nil, err
-	}
-	var releases []version.Version
-	for tag := range strings.Lines(list) {
-		v, release, err := version.Parse(strings.TrimSuffix(tag, "\n"))
-		if err != nil {
-			return nil, err
-		}
-		if release {
-			releases = append(releases, v)
-		}
-	}
-	slices.SortFunc(releases, version.Compare)
-	return releases, nil
 }
 
 func bump(messages []string) version.Bump {
@@ -159,42 +154,29 @@ func installable(v version.Version) error {
 	return nil
 }
 
-// remote asks origin itself for its newest release and that tag's commit, since this clone may have missed a release made after it.
-func remote() (string, error) {
-	list, err := git("ls-remote", "--tags", "origin", "v*")
-	if err != nil {
-		return "", err
-	}
-	var newest version.Version
-	found := ""
-	for line := range strings.SplitSeq(list, "\n") {
-		id, ref, _ := strings.Cut(line, "\trefs/tags/")
-		// An annotated tag is listed twice, the second time with ^{} and the commit it points at.
-		v, release, err := version.Parse(strings.TrimSuffix(ref, "^{}"))
-		if err != nil {
-			return "", err
-		}
-		if release && version.Compare(v, newest) >= 0 {
-			newest, found = v, at(v, id)
-		}
-	}
-	return found, nil
-}
-
 // Publish releases r on GitHub, or finishes a release whose tag an earlier run made.
 // It creates the tag first, which GitHub refuses when the tag exists, so two runs never share a version.
 func (r Release) Publish() error {
-	if newest, err := remote(); err != nil {
+	// This clone may have missed a release made after it, or hold a tag that GitHub does not.
+	remote, err := readTags("ls-remote", "--tags", "origin", "v*")
+	if err != nil {
 		return err
-	} else if newest != r.newest {
-		return fmt.Errorf("origin's newest release is %q, and this clone's is %q", newest, r.newest)
+	}
+	if !maps.Equal(remote, r.tags) {
+		newest, at := remote.newest()
+		return fmt.Errorf("the release tags here are not origin's, whose newest is %s at %q", newest, at)
 	}
 	tag := r.Version.String()
 	if r.tagged {
-		if _, err := run("", "gh", "release", "view", tag); err == nil || !strings.Contains(err.Error(), "release not found") {
+		state, err := run("", "gh", "release", "view", tag, "--json", "isDraft,isPrerelease", "--jq", ".isDraft or .isPrerelease")
+		if err == nil && state != "false" {
+			return fmt.Errorf("%s is a draft or a prerelease on GitHub", tag)
+		}
+		if err == nil || !strings.Contains(err.Error(), "release not found") {
 			return err
 		}
-		made, err := count(r.earlier, r.Head, r.stable)
+		delete(r.tags, r.Version)
+		made, err := count(r.tags, r.Head, r.stable)
 		if err != nil {
 			return err
 		}

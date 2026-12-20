@@ -10,7 +10,7 @@ Change the number by changing what the commits say, since the type of each one d
 Fix a wrong type before pushing, because a published version can't be taken back
 
 Leave `edition release` to GitHub Actions, where `GITHUB_SHA` names the commit the checks ran on
-It refuses to run elsewhere, and setting the variable by hand publishes a commit nothing has checked
+It refuses to run elsewhere, and setting `GITHUB_ACTIONS` by hand to get past that publishes a commit nothing has checked
 
 Pin edition's version in the workflow, as `go run github.com/whaaaley/edition@<version> release`, and check out with `fetch-depth: 0`
 

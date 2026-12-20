@@ -52,6 +52,7 @@ release:
 ```
 
 Keep `cancel-in-progress: false`, since a run cut short between the tag and the release leaves a tag with no release.
+GitHub keeps one run waiting and replaces it when a newer push lands, whose release then holds the commits of both.
 
 To run `edition next` on your own machine, install it with the Go version listed in [go.mod](go.mod), or later:
 
@@ -96,8 +97,9 @@ OPTIONS
 
 ENVIRONMENT
     Only release reads these:
-    GITHUB_SHA
-        The commit it may publish, which GitHub Actions sets.
+    GITHUB_ACTIONS, GITHUB_SHA
+        Set by GitHub Actions: release runs nowhere else, and
+        publishes only that commit.
     GH_TOKEN
         What gh signs in to GitHub with.
 
@@ -149,8 +151,9 @@ Edition exits 2, publishes nothing and says why when:
 
 `edition release` also refuses when:
 
-- `GITHUB_SHA` is not the commit checked out;
-- the newest release on GitHub is not the newest one in the clone, or its tag points at another commit;
+- it runs outside GitHub Actions, or `GITHUB_SHA` is not the commit checked out;
+- the release tags on GitHub and in the clone differ, in version or in commit;
+- this commit's release on GitHub is a draft or a prerelease;
 - this commit's tag has no release, and its commits give another version;
 - GitHub refuses the tag or the release.
 
@@ -214,7 +217,7 @@ These were left out on purpose:
 
 **`v1.5.0, the newest release, is not in this commit's history`.** A newer commit was released before this run got to it, or the release was made from another branch. Run the workflow on the newest commit of the main branch.
 
-**`origin's newest release is ...`.** Another run released something after this clone was made. Run the workflow again on the newest commit.
+**`the release tags here are not origin's`.** Another run released something after this clone was made, or the clone lacks a tag. Run the workflow again on the newest commit.
 
 **`gh api: exit status 1` with `Reference already exists`.** The tag was made after this clone was. Run the workflow again, which fetches it.
 

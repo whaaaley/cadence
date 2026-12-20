@@ -38,8 +38,9 @@ OPTIONS
 
 ENVIRONMENT
     Only release reads these:
-    GITHUB_SHA
-        The commit it may publish, which GitHub Actions sets.
+    GITHUB_ACTIONS, GITHUB_SHA
+        Set by GitHub Actions: release runs nowhere else, and
+        publishes only that commit.
     GH_TOKEN
         What gh signs in to GitHub with.
 
@@ -48,7 +49,7 @@ EXIT STATUS
     2    edition refused or failed, for the reason on stderr
 `
 
-func Run(args []string, sha string, stdout, stderr io.Writer) int {
+func Run(args []string, getenv func(string) string, stdout, stderr io.Writer) int {
 	stop := func(reason, next string) int {
 		fmt.Fprintf(stderr, "edition: %s\nnext: %s\n", reason, next)
 		return 2
@@ -66,8 +67,11 @@ func Run(args []string, sha string, stdout, stderr io.Writer) int {
 		return stop(err.Error(), "fix what the line above names, then run edition again")
 	}
 	if args[0] == "release" {
-		if sha != r.Head {
-			return stop(fmt.Sprintf("GITHUB_SHA is %q, and the commit checked out here is %s", sha, r.Head), "run edition release in GitHub Actions, on the commit the checks ran on")
+		if getenv("GITHUB_ACTIONS") != "true" {
+			return stop("release runs only in GitHub Actions", "push the commit, and let its workflow release it")
+		}
+		if sha := getenv("GITHUB_SHA"); sha != r.Head {
+			return stop(fmt.Sprintf("GITHUB_SHA is %q, and the commit checked out here is %s", sha, r.Head), "check out the commit the workflow runs on")
 		}
 		if err := r.Publish(); err != nil {
 			return stop(err.Error(), "run the workflow again, which finishes a release that stopped halfway")
