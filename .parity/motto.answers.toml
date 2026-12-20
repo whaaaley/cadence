@@ -7,7 +7,7 @@ verdict = "project"
 behavior = "cadence is released by the code it releases"
 [files.".hooks/commit-msg"]
 
-[[files.".hooks/commit-msg".ee32dbb07590]]
+[[files.".hooks/commit-msg".fa278e453a74]]
 why = "motto runs its own source, where cadence runs the version it depends on."
 verdict = "project"
 behavior = "cadence's commits are checked by motto"
