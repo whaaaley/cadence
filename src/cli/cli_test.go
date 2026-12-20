@@ -104,6 +104,7 @@ func TestNextNumbersFromTheCommits(t *testing.T) {
 		{[]string{"v0.2.6"}, []string{"feat: a", "fix: b\n\nwhy\n\nBREAKING CHANGE: c", "fix: d"}, "v0.3.0"},
 		{[]string{"v1.4.2"}, []string{"Merge branch 'a'", "said feat: a"}, "v1.4.3"},
 		{[]string{"v1.4.2"}, []string{"fix: a", "feat: b"}, "v1.5.0"},
+		{[]string{"v1.4.2"}, []string{"fix: a\n\nBREAKING CHANGE: b", "feat: c"}, "v2.0.0"},
 	} {
 		project(t)
 		for _, tag := range c.tags {
@@ -137,6 +138,10 @@ func TestNextRefuses(t *testing.T) {
 	}
 	write(t, "go.mod", "module example.com/x\n")
 	refuses(t, "v2.0.0 needs the module path in go.mod, and every import of it, to end in /v2", "next")
+	git(t, "tag", "v2.0.0")
+	refuses(t, "v2.0.0 needs the module path in go.mod", "next")
+	refuses(t, "v2.0.0 needs the module path in go.mod", "release")
+	git(t, "tag", "-d", "v2.0.0")
 	write(t, "go.mod", "module example.com/x/v2 // moved\n")
 	if got, _ := edition(t, 0, "next"); got != "v2.0.0\n" {
 		t.Fatalf("a moved module: %q", got)
@@ -172,6 +177,7 @@ func TestReleaseTagsThenPublishes(t *testing.T) {
 	push(t)
 	add(t, "fix: a", "feat: b")
 	head, short := git(t, "rev-parse", "HEAD"), strings.Fields(git(t, "log", "--format=%h", "-2"))
+	git(t, "config", "i18n.logOutputEncoding", "UTF-16LE")
 	if got, _ := edition(t, 0, "release"); got != "v0.3.0\n" {
 		t.Fatalf("printed %q", got)
 	}
@@ -221,6 +227,9 @@ func TestReleaseAgainFinishesOrDoesNothing(t *testing.T) {
 	t.Setenv("FAIL", "release view")
 	refuses(t, "gh release: exit status 1: refused", "release")
 	t.Setenv("SAYS", "release not found")
+	refuses(t, "v0.1.0 has a tag and no release, so its own workflow run has to finish first", "release")
+	t.Setenv("STATE", "")
+	t.Setenv("FAIL", "release view v0.1.1")
 	if got, _ := edition(t, 0, "release"); got != "v0.1.1\n" {
 		t.Fatalf("a tag with no release: printed %q", got)
 	}
@@ -231,6 +240,7 @@ func TestReleaseAgainFinishesOrDoesNothing(t *testing.T) {
 	refuses(t, "v0.1.1 has a tag and no release, so its own workflow run has to finish first", "release")
 	git(t, "tag", "v0.3.0")
 	push(t)
+	t.Setenv("FAIL", "release view v0.3.0")
 	refuses(t, "v0.3.0 has a tag and no release, and its commits give v0.1.2", "release")
 }
 

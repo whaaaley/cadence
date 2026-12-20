@@ -56,7 +56,7 @@ func Next(stable bool) (Release, error) {
 		return Release{}, err
 	}
 	if newest, at := local.newest(); at == head {
-		return Release{Version: newest, Head: head, tags: local, tagged: true, stable: stable}, nil
+		return Release{Version: newest, Head: head, tags: local, tagged: true, stable: stable}, installable(newest)
 	}
 	return count(local, head, stable)
 }
@@ -105,7 +105,7 @@ func count(releases tags, head string, stable bool) (Release, error) {
 		}
 		r.commits = from + ".." + head
 		// NUL is the one byte no message can hold.
-		log, err := git("log", "--no-show-signature", "-z", "--format=%B", r.commits)
+		log, err := git("log", "--no-show-signature", "--encoding=UTF-8", "-z", "--format=%B", r.commits)
 		if err != nil {
 			return Release{}, err
 		}
@@ -155,7 +155,8 @@ func installable(v version.Version) error {
 }
 
 // published reports whether the tag has a release on GitHub, and refuses one that is not out yet.
-func published(tag string) (bool, error) {
+func published(v version.Version) (bool, error) {
+	tag := v.String()
 	state, err := run("", "gh", "release", "view", tag, "--json", "isDraft,isPrerelease", "--jq", ".isDraft or .isPrerelease")
 	switch {
 	case err != nil && strings.Contains(err.Error(), "release not found"):
@@ -179,16 +180,9 @@ func (r Release) Publish() error {
 		return fmt.Errorf("the release tags here are not origin's, whose newest is %s at %q", newest, at)
 	}
 	tag := r.Version.String()
-	newest, at := r.tags.newest()
-	done := false
-	if at != "" {
-		if done, err = published(newest.String()); err != nil {
-			return err
-		}
-	}
 	if r.tagged {
-		if done {
-			return nil
+		if done, err := published(r.Version); done || err != nil {
+			return err
 		}
 		delete(r.tags, r.Version)
 		made, err := count(r.tags, r.Head, r.stable)
@@ -198,14 +192,22 @@ func (r Release) Publish() error {
 		if made.Version != r.Version {
 			return fmt.Errorf("%s has a tag and no release, and its commits give %s", tag, made.Version)
 		}
-		r = made
-	} else if at != "" && !done {
-		// A wrong tag that was never checked could hide a breaking change from this release.
-		return fmt.Errorf("%s has a tag and no release, so its own workflow run has to finish first", newest)
-	} else if _, err := run("", "gh", "api", "repos/{owner}/{repo}/git/refs", "-f", "ref=refs/tags/"+tag, "-f", "sha="+r.Head); err != nil {
-		return err
+		r.commits = made.commits
 	}
-	notes, err := git("log", "--no-show-signature", "--oneline", r.commits)
+	// The tag counted from could hide a breaking change if it is wrong and was never checked.
+	if newest, at := r.tags.newest(); at != "" {
+		if done, err := published(newest); err != nil {
+			return err
+		} else if !done {
+			return fmt.Errorf("%s has a tag and no release, so its own workflow run has to finish first", newest)
+		}
+	}
+	if !r.tagged {
+		if _, err := run("", "gh", "api", "repos/{owner}/{repo}/git/refs", "-f", "ref=refs/tags/"+tag, "-f", "sha="+r.Head); err != nil {
+			return err
+		}
+	}
+	notes, err := git("log", "--no-show-signature", "--encoding=UTF-8", "--oneline", r.commits)
 	if err != nil {
 		return err
 	}

@@ -136,7 +136,7 @@ It changes nothing from then on, so it can stay in the workflow.
 GitHub refuses to create a tag that exists, so two runs at once can't publish one version twice.
 
 Running it again on a released commit publishes nothing and prints the same version.
-When an earlier run made the tag and stopped before the release, running it again makes the release, once it finds that the commits still give that version.
+When an earlier run made the tag and stopped before the release, running it again makes the release, once it finds that the commits still give that version and that the release before it is published.
 A job that adds files to the release should likewise skip the files already there, and replace one whose upload never finished.
 
 ### Refusals
@@ -153,8 +153,8 @@ Edition exits 2, publishes nothing and says why when:
 
 - it runs outside GitHub Actions, or `GITHUB_SHA` is not the commit checked out;
 - the release tags on GitHub and in the clone differ, in version or in commit;
-- the newest release on GitHub is a draft or a prerelease;
-- the newest tag has no release and sits on an earlier commit, whose own run has to finish it first;
+- this commit's release on GitHub, or the one it counts from, is a draft or a prerelease;
+- the newest tag on an earlier commit has no release, so that commit's own run has to finish it first;
 - this commit's tag has no release, and its commits give another version;
 - GitHub refuses the tag or the release.
 
