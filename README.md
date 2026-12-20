@@ -202,8 +202,7 @@ Each push to `main` runs `.github/workflows/release.yaml`, which releases cadenc
 
 ## Code style
 
-Cadence is written in Go with one dependency, motto's parser.
-The code is formatted by `gofmt` and checked by `go vet`.
+Cadence is Go with one dependency, motto's parser, and its code is kept to `gofmt` and `go vet`.
 
 ## Unsupported
 
