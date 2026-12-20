@@ -17,7 +17,7 @@ why = "cadence releases itself from its own source, where the others run the rel
 verdict = "project"
 behavior = "cadence is released by the code it releases"
 
-[[files.".github/workflows/release.yaml".ef8322f06191]]
+[[files.".github/workflows/release.yaml".7f87e55f803f]]
 why = "Only canon ships a binary for each platform, and only saga a Linux archive; the others are installed with go install."
 verdict = "project"
 behavior = "cadence's release carries no files"
