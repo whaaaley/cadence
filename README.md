@@ -95,8 +95,9 @@ OPTIONS
         Print this page.
 
 ENVIRONMENT
+    Only release reads these:
     GITHUB_SHA
-        The commit release may publish, which GitHub Actions sets.
+        The commit it may publish, which GitHub Actions sets.
     GH_TOKEN
         What gh signs in to GitHub with.
 
@@ -118,7 +119,9 @@ Edition reads every commit after it:
 | a `feat` | minor | minor |
 | anything else | patch | patch |
 
+The first row that applies decides, however many commits there are.
 A breaking change is a `!` before the colon or a `BREAKING CHANGE` footer.
+Mark something deprecated in a `feat`, since Semantic Versioning asks for a minor release and Conventional Commits has no type for it.
 A commit that is not a Conventional Commit, such as a merge, counts as anything else.
 With no release yet, the first is v0.1.0.
 
@@ -131,7 +134,8 @@ It changes nothing from then on, so it can stay in the workflow.
 GitHub refuses to create a tag that exists, so two runs at once can't publish one version twice.
 
 Running it again on a released commit publishes nothing and prints the same version.
-When an earlier run made the tag and stopped before the release, running it again makes the release.
+When an earlier run made the tag and stopped before the release, running it again makes the release, once it finds that the commits still give that version.
+A job that adds files to the release should likewise skip the files already there.
 
 ### Refusals
 
@@ -139,9 +143,15 @@ Edition exits 2, publishes nothing and says why when:
 
 - the clone is shallow, so it may lack the newest release;
 - the newest release is not in this commit's history, so the commit is older or on another branch;
-- a number in a release's tag has more than nine digits;
+- a number in a release's tag, or in the next one, has more than nine digits;
 - the version would be v2.0.0 or later and the module path in `go.mod` does not end in that major version, without which Go could not install it;
-- `GITHUB_SHA` is not the commit checked out, for `edition release`;
+- the arguments are wrong, or `git` fails.
+
+`edition release` also refuses when:
+
+- `GITHUB_SHA` is not the commit checked out;
+- the newest release on GitHub is not the newest one in the clone, or its tag points at another commit;
+- this commit's tag has no release, and its commits give another version;
 - GitHub refuses the tag or the release.
 
 ## Performance
@@ -203,6 +213,8 @@ These were left out on purpose:
 **`this clone is shallow`.** `actions/checkout` fetches one commit by default; set `fetch-depth: 0`.
 
 **`v1.5.0, the newest release, is not in this commit's history`.** A newer commit was released before this run got to it, or the release was made from another branch. Run the workflow on the newest commit of the main branch.
+
+**`origin's newest release is ...`.** Another run released something after this clone was made. Run the workflow again on the newest commit.
 
 **`gh api: exit status 1` with `Reference already exists`.** The tag was made after this clone was. Run the workflow again, which fetches it.
 

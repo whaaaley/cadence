@@ -19,8 +19,11 @@ import (
 type Release struct {
 	Version version.Version
 	Head    string
-	Tagged  bool   // this commit already carries the version's tag
-	since   string // the range of commits it holds
+	newest  string            // the newest release in this clone and its commit, as remote gives them
+	earlier []version.Version // every release before this one
+	commits string            // the range it holds
+	tagged  bool              // this commit already carries its tag
+	stable  bool
 }
 
 func run(stdin, name string, args ...string) (string, error) {
@@ -52,34 +55,55 @@ func Next(stable bool) (Release, error) {
 	if err != nil {
 		return Release{}, err
 	}
-	if len(releases) == 0 {
-		return numbered(Release{Version: version.Version{Minor: 1}, Head: head, since: head}, stable)
-	}
-	newest := releases[len(releases)-1]
-	tagged, err := git("rev-parse", "--verify", "refs/tags/"+newest.String()+"^{commit}")
-	if err != nil {
-		return Release{}, err
-	}
-	if tagged == head {
-		since := head
-		if len(releases) > 1 {
-			since = "refs/tags/" + releases[len(releases)-2].String() + ".." + head
+	if len(releases) > 0 {
+		newest := releases[len(releases)-1]
+		tagged, err := commitOf(newest)
+		if err != nil {
+			return Release{}, err
 		}
-		return Release{Version: newest, Head: head, Tagged: true, since: since}, nil
-	}
-	if _, err := git("merge-base", "--is-ancestor", tagged, head); err != nil {
-		if exit := new(exec.ExitError); errors.As(err, &exit) && exit.ExitCode() == 1 {
-			return Release{}, fmt.Errorf("%s, the newest release, is not in this commit's history", newest)
+		if tagged == head {
+			return Release{Version: newest, Head: head, newest: at(newest, head), earlier: releases[:len(releases)-1], tagged: true, stable: stable}, nil
 		}
+	}
+	return count(releases, head, stable)
+}
+
+func at(v version.Version, id string) string { return v.String() + " at " + id }
+
+func commitOf(v version.Version) (string, error) {
+	return git("rev-parse", "--verify", "refs/tags/"+v.String()+"^{commit}")
+}
+
+// count numbers head from every commit since the newest of the releases given.
+func count(releases []version.Version, head string, stable bool) (Release, error) {
+	r := Release{Version: version.Version{Minor: 1}, Head: head, earlier: releases, commits: head, stable: stable}
+	if len(releases) > 0 {
+		newest := releases[len(releases)-1]
+		from, err := commitOf(newest)
+		if err != nil {
+			return Release{}, err
+		}
+		if _, err := git("merge-base", "--is-ancestor", from, head); err != nil {
+			if exit := new(exec.ExitError); errors.As(err, &exit) && exit.ExitCode() == 1 {
+				return Release{}, fmt.Errorf("%s, the newest release, is not in this commit's history", newest)
+			}
+			return Release{}, err
+		}
+		r.newest, r.commits = at(newest, from), from+".."+head
+		// NUL is the one byte no message can hold.
+		log, err := git("log", "--no-show-signature", "-z", "--format=%B", r.commits)
+		if err != nil {
+			return Release{}, err
+		}
+		r.Version = newest.Next(bump(strings.Split(log, "\x00")))
+	}
+	if stable && r.Version.Major == 0 {
+		r.Version = version.Version{Major: 1}
+	}
+	if _, _, err := version.Parse(r.Version.String()); err != nil {
 		return Release{}, err
 	}
-	since := tagged + ".." + head
-	// NUL is the one byte no message can hold.
-	log, err := git("log", "--no-show-signature", "-z", "--format=%B", since)
-	if err != nil {
-		return Release{}, err
-	}
-	return numbered(Release{Version: newest.Next(bump(strings.Split(log, "\x00"))), Head: head, since: since}, stable)
+	return r, installable(r.Version)
 }
 
 func tags() ([]version.Version, error) {
@@ -117,39 +141,71 @@ func bump(messages []string) version.Bump {
 
 var module = regexp.MustCompile(`(?m)^module\s+"?([^\s"]+)`)
 
-// numbered applies --stable, then refuses a major version that nobody could install.
-func numbered(r Release, stable bool) (Release, error) {
-	if stable && r.Version.Major == 0 {
-		r.Version = version.Version{Major: 1}
-	}
-	if r.Version.Major < 2 {
-		return r, nil
+// installable refuses a major version nobody could install, since Go finds version 2 and later only under a module path that ends in that number.
+func installable(v version.Version) error {
+	if v.Major < 2 {
+		return nil
 	}
 	text, err := os.ReadFile("go.mod")
 	if errors.Is(err, fs.ErrNotExist) {
-		return r, nil
+		return nil
 	}
 	if err != nil {
-		return Release{}, err
+		return err
 	}
-	// Go finds version 2 and later only under a module path that ends in that number.
-	if m, suffix := module.FindSubmatch(text), fmt.Sprintf("/v%d", r.Version.Major); m == nil || !strings.HasSuffix(string(m[1]), suffix) {
-		return Release{}, fmt.Errorf("%s needs the module path in go.mod, and every import of it, to end in %s", r.Version, suffix)
+	if m, suffix := module.FindSubmatch(text), fmt.Sprintf("/v%d", v.Major); m == nil || !strings.HasSuffix(string(m[1]), suffix) {
+		return fmt.Errorf("%s needs the module path in go.mod, and every import of it, to end in %s", v, suffix)
 	}
-	return r, nil
+	return nil
 }
 
-// Publish releases r on GitHub. It creates the tag first, which GitHub refuses when the tag exists, so two runs never share a version.
-func (r Release) Publish() error {
-	tag := r.Version.String()
-	if r.Tagged {
-		if _, err := run("", "gh", "release", "view", tag); err == nil {
-			return nil
+// remote asks origin itself for its newest release and that tag's commit, since this clone may have missed a release made after it.
+func remote() (string, error) {
+	list, err := git("ls-remote", "--tags", "origin", "v*")
+	if err != nil {
+		return "", err
+	}
+	var newest version.Version
+	found := ""
+	for line := range strings.SplitSeq(list, "\n") {
+		id, ref, _ := strings.Cut(line, "\trefs/tags/")
+		// An annotated tag is listed twice, the second time with ^{} and the commit it points at.
+		v, release, err := version.Parse(strings.TrimSuffix(ref, "^{}"))
+		if err != nil {
+			return "", err
 		}
+		if release && version.Compare(v, newest) >= 0 {
+			newest, found = v, at(v, id)
+		}
+	}
+	return found, nil
+}
+
+// Publish releases r on GitHub, or finishes a release whose tag an earlier run made.
+// It creates the tag first, which GitHub refuses when the tag exists, so two runs never share a version.
+func (r Release) Publish() error {
+	if newest, err := remote(); err != nil {
+		return err
+	} else if newest != r.newest {
+		return fmt.Errorf("origin's newest release is %q, and this clone's is %q", newest, r.newest)
+	}
+	tag := r.Version.String()
+	if r.tagged {
+		if _, err := run("", "gh", "release", "view", tag); err == nil || !strings.Contains(err.Error(), "release not found") {
+			return err
+		}
+		made, err := count(r.earlier, r.Head, r.stable)
+		if err != nil {
+			return err
+		}
+		if made.Version != r.Version {
+			return fmt.Errorf("%s has a tag and no release, and its commits give %s", tag, made.Version)
+		}
+		r = made
 	} else if _, err := run("", "gh", "api", "repos/{owner}/{repo}/git/refs", "-f", "ref=refs/tags/"+tag, "-f", "sha="+r.Head); err != nil {
 		return err
 	}
-	notes, err := git("log", "--no-show-signature", "--oneline", r.since)
+	notes, err := git("log", "--no-show-signature", "--oneline", r.commits)
 	if err != nil {
 		return err
 	}

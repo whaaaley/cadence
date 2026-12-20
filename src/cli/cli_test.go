@@ -33,16 +33,25 @@ func project(t *testing.T) (log string) {
 	t.Helper()
 	bin := t.TempDir()
 	log = filepath.Join(bin, "log")
-	write(t, filepath.Join(bin, "gh"), "#!/bin/sh\necho \"$*\" >>\""+log+"\"\nif [ \"$2\" = create ]; then cat >>\""+log+"\"; fi\nif [ -n \"$FAIL\" ] && echo \"$*\" | grep -q \"$FAIL\"; then echo refused >&2; exit 1; fi\n")
+	write(t, filepath.Join(bin, "gh"), "#!/bin/sh\necho \"$*\" >>\""+log+"\"\nif [ \"$2\" = create ]; then cat >>\""+log+"\"; fi\nif [ -n \"$FAIL\" ] && echo \"$*\" | grep -q \"$FAIL\"; then echo \"${SAYS:-refused}\" >&2; exit 1; fi\n")
 	t.Setenv("PATH", bin+string(filepath.ListSeparator)+os.Getenv("PATH"))
 	t.Setenv("FAIL", "")
+	t.Setenv("SAYS", "")
 	for key, value := range map[string]string{"GIT_CONFIG_GLOBAL": os.DevNull, "GIT_CONFIG_NOSYSTEM": "1", "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.com", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@example.com"} {
 		t.Setenv(key, value)
 	}
 	t.Chdir(t.TempDir())
 	git(t, "init", "-q", "-b", "main")
 	add(t, "chore: start")
+	origin := filepath.Join(bin, "origin")
+	git(t, "init", "-q", "--bare", origin)
+	git(t, "remote", "add", "origin", origin)
 	return log
+}
+
+func push(t *testing.T) {
+	t.Helper()
+	git(t, "push", "-q", "--tags", "origin", "HEAD:refs/heads/main")
 }
 
 func add(t *testing.T, messages ...string) {
@@ -142,6 +151,9 @@ func TestNextRefuses(t *testing.T) {
 	refuses(t, "v1.5.0, the newest release, is not in this commit's history", "next")
 	git(t, "tag", "v1.5.1000000000")
 	refuses(t, "v1.5.1000000000 has a number too large to count on from", "next")
+	git(t, "tag", "-d", "v1.5.1000000000", "v1.5.0")
+	git(t, "tag", "v1.4.999999999", "HEAD^")
+	refuses(t, "v1.4.1000000000 has a number too large to count on from", "next")
 	t.Chdir(t.TempDir())
 	var stdout, stderr bytes.Buffer
 	if code := Run([]string{"next"}, "", &stdout, &stderr); code != 2 || !strings.HasPrefix(stderr.String(), "edition: git rev-parse: ") {
@@ -151,7 +163,8 @@ func TestNextRefuses(t *testing.T) {
 
 func TestReleaseTagsThenPublishes(t *testing.T) {
 	log := project(t)
-	git(t, "tag", "v0.2.6")
+	git(t, "tag", "-a", "-m", "annotated", "v0.2.6")
+	push(t)
 	add(t, "fix: a", "feat: b")
 	head, short := git(t, "rev-parse", "HEAD"), strings.Fields(git(t, "log", "--format=%h", "-2"))
 	if got, _ := edition(t, 0, "release"); got != "v0.3.0\n" {
@@ -187,18 +200,44 @@ func TestReleaseAgainFinishesOrDoesNothing(t *testing.T) {
 	git(t, "tag", "v0.1.0")
 	add(t, "fix: a")
 	git(t, "tag", "v0.1.1")
+	push(t)
 	if got, _ := edition(t, 0, "release"); got != "v0.1.1\n" || calls(t, log) != "release view v0.1.1\n" {
 		t.Fatalf("a released commit: printed %q, called\n%s", got, calls(t, log))
 	}
 	t.Setenv("FAIL", "release view")
+	refuses(t, "gh release: exit status 1: refused", "release")
+	t.Setenv("SAYS", "release not found")
 	if got, _ := edition(t, 0, "release"); got != "v0.1.1\n" {
 		t.Fatalf("a tag with no release: printed %q", got)
 	}
 	if got := calls(t, log); strings.Contains(got, "git/refs") || !strings.Contains(got, "release create v0.1.1 ") || !strings.HasSuffix(got, " fix: a") {
 		t.Fatalf("a tag with no release: called\n%s", got)
 	}
-	t.Setenv("FAIL", "release")
-	refuses(t, "gh release: exit status 1: refused", "release")
+	add(t, "fix: b")
+	git(t, "tag", "v0.3.0")
+	push(t)
+	refuses(t, "v0.3.0 has a tag and no release, and its commits give v0.1.2", "release")
+}
+
+func TestReleaseAsksOriginForItsNewestRelease(t *testing.T) {
+	log := project(t)
+	git(t, "tag", "v0.1.0")
+	add(t, "fix: a")
+	push(t)
+	git(t, "push", "-q", "origin", "HEAD:refs/tags/v0.2.0")
+	refuses(t, "origin's newest release is \"v0.2.0 at ", "release")
+	git(t, "tag", "v0.2.0", "HEAD^")
+	refuses(t, "origin's newest release is \"v0.2.0 at ", "release")
+	git(t, "tag", "-f", "v0.2.0", "HEAD")
+	git(t, "push", "-q", "-f", "origin", "HEAD^:refs/tags/v0.2.0")
+	refuses(t, "origin's newest release is \"v0.2.0 at ", "release")
+	git(t, "push", "-q", "-f", "origin", "HEAD:refs/tags/v0.2.0", "HEAD:refs/tags/v0.2.1")
+	refuses(t, "origin's newest release is \"v0.2.1 at ", "release")
+	git(t, "remote", "remove", "origin")
+	refuses(t, "git ls-remote: ", "release")
+	if got := calls(t, log); got != "" {
+		t.Fatalf("gh was called:\n%s", got)
+	}
 }
 
 func TestUsage(t *testing.T) {

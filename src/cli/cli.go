@@ -37,8 +37,9 @@ OPTIONS
         Print this page.
 
 ENVIRONMENT
+    Only release reads these:
     GITHUB_SHA
-        The commit release may publish, which GitHub Actions sets.
+        The commit it may publish, which GitHub Actions sets.
     GH_TOKEN
         What gh signs in to GitHub with.
 
