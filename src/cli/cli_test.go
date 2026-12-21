@@ -306,6 +306,12 @@ func TestUsage(t *testing.T) {
 	if code := Run([]string{"help"}, env(nil), &stdout, &stderr); code != 0 || stdout.String() != page {
 		t.Fatalf("help: exit %d", code)
 	}
+	for _, flag := range []string{"--version", "-v"} {
+		stdout.Reset()
+		if code := Run([]string{flag}, env(nil), &stdout, &stderr); code != 0 || stdout.String() != "cadence (devel)\n" {
+			t.Errorf("%s: exit %d, %q", flag, code, stdout.String())
+		}
+	}
 	for _, args := range [][]string{nil, {"publish"}, {"next", "--bogus"}, {"--stable"}, {"next", "--stable", "x"}} {
 		stderr.Reset()
 		if code := Run(slices.Clone(args), env(nil), &stdout, &stderr); code != 2 || !strings.HasPrefix(stderr.String(), "cadence: usage: ") {

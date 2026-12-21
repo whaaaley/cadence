@@ -14,6 +14,7 @@ const page = `NAME
 SYNOPSIS
     cadence next [--stable]
     cadence release [--stable]
+    cadence --version
     cadence help
 
 DESCRIPTION
@@ -32,6 +33,10 @@ OPTIONS
     --stable
         Make the next release of a 0.x project v1.0.0. It changes
         nothing from then on.
+
+    --version, -v
+        Print the version cadence was built at, such as v0.1.4, or
+        (devel) for a build outside a release.
 
     help, --help
         Print this page.
@@ -58,9 +63,13 @@ func Run(args []string, getenv func(string) string, stdout, stderr io.Writer) in
 		fmt.Fprint(stdout, page)
 		return 0
 	}
+	if len(args) == 1 && (args[0] == "--version" || args[0] == "-v") {
+		fmt.Fprintln(stdout, "cadence", version())
+		return 0
+	}
 	stable := len(args) == 2 && args[1] == "--stable"
 	if len(args) != 1 && !stable || !slices.Contains([]string{"next", "release"}, args[0]) {
-		return stop("usage: cadence next|release [--stable] | cadence help", "run cadence help for the full usage")
+		return stop("usage: cadence next|release [--stable] | cadence --version | cadence help", "run cadence help for the full usage")
 	}
 	r, err := release.Next(stable)
 	if err != nil {

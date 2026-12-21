@@ -22,3 +22,6 @@ Read exit 0 as the version printed, and published by `release`, and exit 2 as a 
 The `cadence:` line on `stderr` says why, and the `next:` line says what to do
 
 Pass `--stable` only when the user asks for 1.0.0, since it promises that only a major release breaks anyone
+
+Run `cadence --version` to see which release is installed, and `go install github.com/whaaaley/cadence@latest` when it is behind the newest tag
+A build outside a release prints `(devel)` or a pseudo-version, never a release tag

@@ -74,6 +74,7 @@ NAME
 SYNOPSIS
     cadence next [--stable]
     cadence release [--stable]
+    cadence --version
     cadence help
 
 DESCRIPTION
@@ -92,6 +93,10 @@ OPTIONS
     --stable
         Make the next release of a 0.x project v1.0.0. It changes
         nothing from then on.
+
+    --version, -v
+        Print the version cadence was built at, such as v0.1.4, or
+        (devel) for a build outside a release.
 
     help, --help
         Print this page.
