@@ -47,3 +47,15 @@ behavior = "cadence is released by the code it releases"
 why = "cadence names the motto release its go.mod requires, since a bare path would need motto's dependencies in its go.sum."
 verdict = "project"
 behavior = "cadence checks commits with the motto it depends on"
+[files."docs/benchmarks.md"]
+
+[[files."docs/benchmarks.md".file]]
+why = "Only a project whose reference, benchmarks or techniques outgrow its README keeps this page in docs/."
+verdict = "project"
+behavior = "what each project's long-form docs say"
+[files."docs/reference.md"]
+
+[[files."docs/reference.md".file]]
+why = "Only a project whose reference, benchmarks or techniques outgrow its README keeps this page in docs/."
+verdict = "project"
+behavior = "what each project's long-form docs say"

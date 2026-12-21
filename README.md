@@ -144,23 +144,8 @@ A job that adds files to the release should likewise skip the files already ther
 
 ### Refusals
 
-Cadence exits 2, publishes nothing and says why when:
-
-- the clone is shallow, so it may lack the newest release;
-- the newest release is not in this commit's history, so the commit is older or on another branch;
-- this commit has the tag of a release older than the newest, since one commit gets one version;
-- a number in a release's tag, or in the next one, has more than nine digits;
-- the version would be v2.0.0 or later and the module path in the commit's top-level `go.mod` does not end in that major version, without which Go could not install it;
-- the arguments are wrong, or `git` fails.
-
-`cadence release` also refuses when:
-
-- it runs outside GitHub Actions, or `GITHUB_SHA` is not the commit checked out;
-- the release tags on GitHub and in the clone differ, in version or in commit;
-- this commit's release on GitHub, or the one it counts from, is a draft or a prerelease;
-- the newest tag on an earlier commit has no release, so that commit's own run has to finish it first;
-- this commit's tag has no release, and its commits give another version;
-- GitHub refuses the tag or the release.
+Cadence exits 2, publishes nothing and says why whenever it cannot number or publish a release safely, such as from a shallow clone or a commit outside the newest release's history.
+[docs/reference.md](docs/reference.md#exit-codes-and-refusals) lists every case.
 
 ## Performance
 
@@ -179,6 +164,8 @@ src/
   cli/                        the command, its usage page and its exit codes
   release/                    reads the history, picks the version and publishes it
   version/                    reads, orders and raises version numbers
+docs/
+  reference.md                every exit code and refusal
 SKILL.md                      rules for coding agents that set up or read releases
 AGENTS.md, CLAUDE.md          links to this README, for coding agents
 .canon/                       cadence's rules, checked by canon
