@@ -17,7 +17,8 @@ Run `cadence release` in GitHub Actions after the checks pass, and each push to 
 
 ## Background
 
-A version picked by hand is forgotten, or picked wrong, and one kept in a file has to be edited in the commit it describes.
+A version picked by hand gets forgotten or picked wrong.
+A version kept in a file has to be edited in the commit it describes.
 The commits already say what changed, so cadence reads the number from them.
 
 A release can't be taken back, since package mirrors keep every version they have seen.
@@ -132,11 +133,13 @@ It changes nothing from then on, so it can stay in the workflow.
 
 ### Publishing it
 
-`cadence release` creates the tag through GitHub's API, on the commit the checks ran on, and then the release, whose notes list the commits it holds.
+`cadence release` creates the tag through GitHub's API, on the commit the checks ran on.
+It then creates the release, whose notes list the commits it holds.
 GitHub refuses to create a tag that exists, so two runs at once can't publish one version twice.
 
 Running it again on a released commit publishes nothing and prints the same version.
-When an earlier run made the tag and stopped before the release, running it again makes the release, once it finds that the commits still give that version and that the release before it is published.
+An earlier run may have made the tag and stopped before the release.
+Running it again then makes the release, once it finds that the commits still give that version and that the release before it is published.
 A job that adds files to the release should likewise skip the files already there, and replace one whose upload never finished.
 
 ### Refusals
