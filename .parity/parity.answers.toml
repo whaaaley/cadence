@@ -12,7 +12,7 @@ verdict = "project"
 behavior = "cadence's CI runs cadence's own checks, on one platform"
 [files.".github/workflows/release.yaml"]
 
-[[files.".github/workflows/release.yaml".dbd1e0c98981]]
+[[files.".github/workflows/release.yaml".c0b2458de67f]]
 why = "cadence releases itself from its own source, where the others run the release they pin."
 verdict = "project"
 behavior = "cadence is released by the code it releases"
@@ -24,7 +24,7 @@ verdict = "project"
 behavior = "which local files git leaves out, and which scripts the project runs"
 [files.".hooks/commit-msg"]
 
-[[files.".hooks/commit-msg".7b80e95f3145]]
+[[files.".hooks/commit-msg".03a0c1fd8d1c]]
 why = "cadence names the motto release its go.mod requires, since a bare path would need motto's dependencies in its go.sum."
 verdict = "project"
 behavior = "cadence checks commits with the motto it depends on"
@@ -88,6 +88,12 @@ behavior = "what each project's long-form docs say"
 why = "Each project keeps scripts only its own benchmarks, sources, hooks or issues need."
 verdict = "project"
 behavior = "which local files git leaves out, and which scripts the project runs"
+[files."scripts/bench-compare"]
+
+[[files."scripts/bench-compare".file]]
+why = "Each project keeps scripts only its own benchmarks, sources, hooks or issues need."
+verdict = "project"
+behavior = "which local files git leaves out, and which scripts the project runs"
 [files."scripts/check"]
 
 [[files."scripts/check".10e2d2ba58d3]]
@@ -114,6 +120,12 @@ behavior = "scripts/check runs cadence's own lint, test and rule checks"
 why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
 verdict = "project"
 behavior = "scripts/check runs cadence's own lint, test and rule checks"
+[files."scripts/compared"]
+
+[[files."scripts/compared".file]]
+why = "Each project keeps scripts only its own benchmarks, sources, hooks or issues need."
+verdict = "project"
+behavior = "which local files git leaves out, and which scripts the project runs"
 [files."scripts/hooks/post-commit"]
 
 [[files."scripts/hooks/post-commit".file]]
@@ -126,3 +138,19 @@ behavior = "which local files git leaves out, and which scripts the project runs
 why = "Each project keeps scripts only its own benchmarks, sources, hooks or issues need."
 verdict = "project"
 behavior = "which local files git leaves out, and which scripts the project runs"
+[files."scripts/loc.sh"]
+
+[[files."scripts/loc.sh".24fd9328f75e]]
+why = "Line 3 names each repo's own code and comparisons, and only parity's count leaves out Python comments."
+verdict = "project"
+behavior = "what cadence's chart counts"
+
+[[files."scripts/loc.sh".455dca3e420a]]
+why = "Line 3 names each repo's own code and comparisons, and only parity's count leaves out Python comments."
+verdict = "project"
+behavior = "what cadence's chart counts"
+
+[[files."scripts/loc.sh".f5af41732e70]]
+why = "Line 3 names each repo's own code and comparisons, and only parity's count leaves out Python comments."
+verdict = "project"
+behavior = "what cadence's chart counts"
