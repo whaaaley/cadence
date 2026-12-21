@@ -11,3 +11,9 @@ behavior = "cadence is released by the code it releases"
 why = "cadence names the motto release its go.mod requires, since a bare path would need motto's dependencies in its go.sum."
 verdict = "project"
 behavior = "cadence checks commits with the motto it depends on"
+[files."scripts/check"]
+
+[[files."scripts/check".99931facd371]]
+why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
+verdict = "project"
+behavior = "scripts/check runs cadence's own lint, test and rule checks"

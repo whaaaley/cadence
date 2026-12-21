@@ -27,6 +27,42 @@ behavior = "cadence's release carries no files"
 why = "cadence names the motto release its go.mod requires, since a bare path would need motto's dependencies in its go.sum."
 verdict = "project"
 behavior = "cadence checks commits with the motto it depends on"
+[files."scripts/check"]
+
+[[files."scripts/check".0df23a85058e]]
+why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
+verdict = "project"
+behavior = "scripts/check runs cadence's own lint, test and rule checks"
+
+[[files."scripts/check".30e4741f72ce]]
+why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
+verdict = "project"
+behavior = "scripts/check runs cadence's own lint, test and rule checks"
+
+[[files."scripts/check".4b97ac909d9a]]
+why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
+verdict = "project"
+behavior = "scripts/check runs cadence's own lint, test and rule checks"
+
+[[files."scripts/check".5be0e21c7f70]]
+why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
+verdict = "project"
+behavior = "scripts/check runs cadence's own lint, test and rule checks"
+
+[[files."scripts/check".96d32c03afc6]]
+why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
+verdict = "project"
+behavior = "scripts/check runs cadence's own lint, test and rule checks"
+
+[[files."scripts/check".b7b13cef3a3f]]
+why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
+verdict = "project"
+behavior = "scripts/check runs cadence's own lint, test and rule checks"
+
+[[files."scripts/check".bebbadf0b699]]
+why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
+verdict = "project"
+behavior = "scripts/check runs cadence's own lint, test and rule checks"
 [files."scripts/loc.sh"]
 
 [[files."scripts/loc.sh".86390b9d2877]]
