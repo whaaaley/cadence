@@ -16,26 +16,21 @@ why = "treescan is a library that builds with and without cgo, so its CI covers 
 verdict = "project"
 behavior = "cadence's CI runs cadence's own checks, on one platform"
 
-[[files.".github/workflows/check.yaml".8c1b6d262822]]
-why = "motto and cadence keep each other's pins at v0.1.3, since moving a pin between them releases both again, while every other project runs the newest v0.1.4."
-verdict = "project"
-behavior = "cadence keeps the v0.1.3 pin until the next change of its own"
-
 [[files.".github/workflows/check.yaml".cf64b4b4379f]]
 why = "treescan is a library that builds with and without cgo, so its CI covers three platforms and its third-party sources."
 verdict = "project"
 behavior = "cadence's CI runs cadence's own checks, on one platform"
 [files.".github/workflows/release.yaml"]
 
-[[files.".github/workflows/release.yaml".75c415bc4d0b]]
-why = "cadence releases itself from its own source, where the others run the release they pin."
-verdict = "project"
-behavior = "cadence is released by the code it releases"
-
 [[files.".github/workflows/release.yaml".a0764d56962c]]
 why = "treescan is a library, so its release step needs no tag output for a later job."
 verdict = "project"
 behavior = "cadence's release step prints its tag"
+
+[[files.".github/workflows/release.yaml".a6bed6319684]]
+why = "cadence releases itself from its own source, where the others run the release they pin."
+verdict = "project"
+behavior = "cadence is released by the code it releases"
 
 [[files.".github/workflows/release.yaml".b597346739e8]]
 why = "The comments describe each project's own jobs and what it ships."
@@ -48,7 +43,7 @@ verdict = "project"
 behavior = "cadence releases a command after one check job"
 [files.".hooks/commit-msg"]
 
-[[files.".hooks/commit-msg".d0485d0fbefc]]
+[[files.".hooks/commit-msg".e048a540366d]]
 why = "cadence names the motto release its go.mod requires, since a bare path would need motto's dependencies in its go.sum."
 verdict = "project"
 behavior = "cadence checks commits with the motto it depends on"

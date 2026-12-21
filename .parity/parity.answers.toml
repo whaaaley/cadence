@@ -10,14 +10,9 @@ behavior = "cadence's CI runs cadence's own checks, on one platform"
 why = "canon and parity run checks of their own, on more platforms or with Node."
 verdict = "project"
 behavior = "cadence's CI runs cadence's own checks, on one platform"
-
-[[files.".github/workflows/check.yaml".8c1b6d262822]]
-why = "motto and cadence keep each other's pins at v0.1.3, since moving a pin between them releases both again, while every other project runs the newest v0.1.4."
-verdict = "project"
-behavior = "cadence keeps the v0.1.3 pin until the next change of its own"
 [files.".github/workflows/release.yaml"]
 
-[[files.".github/workflows/release.yaml".1da8ce11306f]]
+[[files.".github/workflows/release.yaml".78dbf4dc2165]]
 why = "cadence releases itself from its own source, where the others run the release they pin."
 verdict = "project"
 behavior = "cadence is released by the code it releases"
@@ -29,7 +24,7 @@ verdict = "project"
 behavior = "which local files git leaves out, and which scripts the project runs"
 [files.".hooks/commit-msg"]
 
-[[files.".hooks/commit-msg".d0485d0fbefc]]
+[[files.".hooks/commit-msg".e048a540366d]]
 why = "cadence names the motto release its go.mod requires, since a bare path would need motto's dependencies in its go.sum."
 verdict = "project"
 behavior = "cadence checks commits with the motto it depends on"
