@@ -27,6 +27,11 @@ why = "treescan is a library, so its release step needs no tag output for a late
 verdict = "project"
 behavior = "cadence's release step prints its tag"
 
+[[files.".github/workflows/release.yaml".ac281ac124d7]]
+why = "cadence releases itself from its own source, where the others run the release they pin."
+verdict = "project"
+behavior = "cadence is released by the code it releases"
+
 [[files.".github/workflows/release.yaml".b597346739e8]]
 why = "The comments describe each project's own jobs and what it ships."
 verdict = "project"
@@ -36,14 +41,9 @@ behavior = "cadence releases a command after one check job"
 why = "The comments describe each project's own jobs and what it ships."
 verdict = "project"
 behavior = "cadence releases a command after one check job"
-
-[[files.".github/workflows/release.yaml".d0d4d680762d]]
-why = "cadence releases itself from its own source, where the others run the release they pin."
-verdict = "project"
-behavior = "cadence is released by the code it releases"
 [files.".hooks/commit-msg"]
 
-[[files.".hooks/commit-msg".7b45114a58c6]]
+[[files.".hooks/commit-msg".231583dced18]]
 why = "cadence names the motto release its go.mod requires, since a bare path would need motto's dependencies in its go.sum."
 verdict = "project"
 behavior = "cadence checks commits with the motto it depends on"
