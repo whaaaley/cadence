@@ -29,16 +29,17 @@ func write(t testing.TB, name, text string) {
 	}
 }
 
-// project enters a new repository of one commit, with a gh that logs each call and fails those whose words FAIL matches.
+// project enters a new repository of one commit, with a gh that logs each call, fails those whose words FAIL matches, and runs AFTER once it has made a tag.
 func project(t testing.TB) (log string) {
 	t.Helper()
 	bin := t.TempDir()
 	log = filepath.Join(bin, "log")
-	write(t, filepath.Join(bin, "gh"), "#!/bin/sh\necho \"$*\" >>\""+log+"\"\nif [ \"$2\" = view ]; then echo \"${STATE:-false}\"; fi\nif [ \"$2\" = create ]; then cat >>\""+log+"\"; fi\nif [ -n \"$FAIL\" ] && echo \"$*\" | grep -q \"$FAIL\"; then echo \"${SAYS:-refused}\" >&2; exit 1; fi\n")
+	write(t, filepath.Join(bin, "gh"), "#!/bin/sh\necho \"$*\" >>\""+log+"\"\nif [ \"$2\" = view ]; then echo \"${STATE:-false}\"; fi\nif [ \"$2\" = create ]; then cat >>\""+log+"\"; fi\nif [ -n \"$FAIL\" ] && echo \"$*\" | grep -q \"$FAIL\"; then echo \"${SAYS:-refused}\" >&2; exit 1; fi\nif [ -n \"$AFTER\" ] && echo \"$*\" | grep -q git/refs; then sh -c \"$AFTER\"; fi\n")
 	t.Setenv("PATH", bin+string(filepath.ListSeparator)+os.Getenv("PATH"))
 	t.Setenv("FAIL", "")
 	t.Setenv("SAYS", "")
 	t.Setenv("STATE", "")
+	t.Setenv("AFTER", "")
 	for key, value := range map[string]string{"GIT_CONFIG_GLOBAL": os.DevNull, "GIT_CONFIG_NOSYSTEM": "1", "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.com", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@example.com"} {
 		t.Setenv(key, value)
 	}
@@ -325,5 +326,20 @@ func BenchmarkNext(b *testing.B) {
 		if Run([]string{"next"}, env(nil), io.Discard, io.Discard) != 0 {
 			b.Fatal("cadence next failed")
 		}
+	}
+}
+
+func TestReleaseKeepsTheTagWhenItsNotesFail(t *testing.T) {
+	log := project(t)
+	git(t, "tag", "v0.1.0")
+	add(t, "fix: a")
+	push(t)
+	t.Setenv("AFTER", "rm -rf .git/objects/??")
+
+	stdout, stderr := cadence(t, 2, "release")
+
+	got := calls(t, log)
+	if stdout != "" || !strings.HasPrefix(stderr, "cadence: git log: ") || !strings.Contains(stderr, "\nnext: run the workflow again, which finishes a release that stopped halfway\n") || !strings.Contains(got, "git/refs -f ref=refs/tags/v0.1.1 ") || strings.Contains(got, "release create") {
+		t.Fatalf("stdout %q, stderr %q, gh called\n%s", stdout, stderr, got)
 	}
 }
