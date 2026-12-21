@@ -38,16 +38,13 @@ func git(args ...string) (string, error) { return run("", "git", args...) }
 
 // Next numbers the commit checked out here from every commit since the newest release, and refuses a history that may hide one.
 func Next(stable bool) (Release, error) {
-	shallow, err := git("rev-parse", "--is-shallow-repository")
+	out, err := git("rev-parse", "--is-shallow-repository", "--verify", "HEAD^{commit}")
 	if err != nil {
 		return Release{}, err
 	}
+	shallow, head, _ := strings.Cut(out, "\n")
 	if shallow != "false" {
 		return Release{}, errors.New("this clone is shallow, so it may lack the newest release")
-	}
-	head, err := git("rev-parse", "--verify", "HEAD^{commit}")
-	if err != nil {
-		return Release{}, err
 	}
 	local, err := readTags("for-each-ref", "--format=%(objectname)%09%(refname)%0a%(*objectname)%09%(refname)^{}", "refs/tags/v*")
 	if err != nil {

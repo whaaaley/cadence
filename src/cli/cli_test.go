@@ -4,6 +4,7 @@ package cli
 
 import (
 	"bytes"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -12,7 +13,7 @@ import (
 	"testing"
 )
 
-func git(t *testing.T, args ...string) string {
+func git(t testing.TB, args ...string) string {
 	t.Helper()
 	out, err := exec.Command("git", args...).CombinedOutput()
 	if err != nil {
@@ -21,7 +22,7 @@ func git(t *testing.T, args ...string) string {
 	return strings.TrimSpace(string(out))
 }
 
-func write(t *testing.T, name, text string) {
+func write(t testing.TB, name, text string) {
 	t.Helper()
 	if err := os.WriteFile(name, []byte(text), 0o755); err != nil {
 		t.Fatal(err)
@@ -29,7 +30,7 @@ func write(t *testing.T, name, text string) {
 }
 
 // project enters a new repository of one commit, with a gh that logs each call and fails those whose words FAIL matches.
-func project(t *testing.T) (log string) {
+func project(t testing.TB) (log string) {
 	t.Helper()
 	bin := t.TempDir()
 	log = filepath.Join(bin, "log")
@@ -50,12 +51,12 @@ func project(t *testing.T) (log string) {
 	return log
 }
 
-func push(t *testing.T) {
+func push(t testing.TB) {
 	t.Helper()
 	git(t, "push", "-q", "--tags", "origin", "HEAD:refs/heads/main")
 }
 
-func add(t *testing.T, messages ...string) {
+func add(t testing.TB, messages ...string) {
 	t.Helper()
 	for _, message := range messages {
 		git(t, "commit", "-q", "--allow-empty", "--cleanup=verbatim", "-m", message)
@@ -66,7 +67,7 @@ func env(values map[string]string) func(string) string {
 	return func(key string) string { return values[key] }
 }
 
-func cadence(t *testing.T, code int, args ...string) (string, string) {
+func cadence(t testing.TB, code int, args ...string) (string, string) {
 	t.Helper()
 	var stdout, stderr bytes.Buffer
 	if got := Run(args, env(map[string]string{"GITHUB_ACTIONS": "true", "GITHUB_SHA": git(t, "rev-parse", "HEAD")}), &stdout, &stderr); got != code {
@@ -75,14 +76,14 @@ func cadence(t *testing.T, code int, args ...string) (string, string) {
 	return stdout.String(), stderr.String()
 }
 
-func refuses(t *testing.T, want string, args ...string) {
+func refuses(t testing.TB, want string, args ...string) {
 	t.Helper()
 	if stdout, stderr := cadence(t, 2, args...); stdout != "" || !strings.HasPrefix(stderr, "cadence: "+want) || !strings.Contains(stderr, "\nnext: ") {
 		t.Fatalf("%q: stdout %q, stderr %q; want %q", args, stdout, stderr, want)
 	}
 }
 
-func calls(t *testing.T, log string) string {
+func calls(t testing.TB, log string) string {
 	t.Helper()
 	text, err := os.ReadFile(log)
 	if err != nil && !os.IsNotExist(err) {
@@ -293,6 +294,21 @@ func TestUsage(t *testing.T) {
 		stderr.Reset()
 		if code := Run(slices.Clone(args), env(nil), &stdout, &stderr); code != 2 || !strings.HasPrefix(stderr.String(), "cadence: usage: ") {
 			t.Errorf("%q: exit %d, %q", args, code, stderr.String())
+		}
+	}
+}
+
+// BenchmarkNext times cadence next on 200 commits since the newest release, its real task in every release run.
+func BenchmarkNext(b *testing.B) {
+	project(b)
+	git(b, "tag", "v1.0.0")
+	for i := range 200 {
+		add(b, []string{"fix: mend it", "feat: add it", "docs: say it"}[i%3])
+	}
+	b.ReportAllocs()
+	for b.Loop() {
+		if Run([]string{"next"}, env(nil), io.Discard, io.Discard) != 0 {
+			b.Fatal("cadence next failed")
 		}
 	}
 }
