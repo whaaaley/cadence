@@ -11,6 +11,12 @@ behavior = "cadence is released by the code it releases"
 why = "motto runs its own source, where cadence runs the version it depends on."
 verdict = "project"
 behavior = "cadence's commits are checked by motto"
+[files."scripts/bench"]
+
+[[files."scripts/bench".file]]
+why = "Each project keeps scripts only its own benchmarks, sources, hooks or issues need."
+verdict = "project"
+behavior = "which local files git leaves out, and which scripts the project runs"
 [files."scripts/check"]
 
 [[files."scripts/check".39edf8918059]]

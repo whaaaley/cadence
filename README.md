@@ -184,6 +184,7 @@ AGENTS.md, CLAUDE.md          links to this README, for coding agents
 .canon/                       cadence's rules, checked by canon
 .hooks/                       the maintainer's Git hooks
 .parity/                      which files cadence keeps in step with its sibling projects
+.gitattributes                checks every text file out with LF line endings, on every platform
 results-size.svg              the lines-of-code chart above
 scripts/
   check                       runs the lint, test and rule checks
