@@ -180,6 +180,21 @@ func TestNextRefuses(t *testing.T) {
 	if code := Run([]string{"next"}, env(nil), &stdout, &stderr); code != 2 || !strings.HasPrefix(stderr.String(), "cadence: git rev-parse: ") {
 		t.Fatalf("outside a repository: exit %d, %q", code, stderr.String())
 	}
+	git(t, "init", "-q")
+	stdout.Reset()
+	stderr.Reset()
+	if code := Run([]string{"next"}, env(nil), &stdout, &stderr); code != 2 || !strings.HasPrefix(stderr.String(), "cadence: git rev-parse: ") || !strings.Contains(stderr.String(), "\nnext: ") {
+		t.Fatalf("a repository with no commit: exit %d, %q", code, stderr.String())
+	}
+}
+
+func TestReleaseRefusesWhenGitHubCannotSayWhatItCountsFrom(t *testing.T) {
+	project(t)
+	git(t, "tag", "v0.1.0")
+	add(t, "fix: a")
+	push(t)
+	t.Setenv("FAIL", "release view v0.1.0")
+	refuses(t, "gh release: exit status 1: refused", "release")
 }
 
 func TestReleaseTagsThenPublishes(t *testing.T) {
