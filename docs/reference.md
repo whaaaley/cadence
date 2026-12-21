@@ -24,6 +24,6 @@ Cadence exits 2 and says why when:
 - this commit's tag has no release, and its commits give another version;
 - GitHub refuses the tag or the release.
 
-Each case but the last comes before cadence creates anything.
-`cadence release` pushes the tag first, so when writing the notes or creating the release fails after that, the tag stays.
+Cadence refuses before it creates anything, with one exception.
+`cadence release` pushes the tag first, so when `git log` fails writing the notes, or GitHub refuses the release, the tag stays.
 Running the workflow again on that commit finds the tag with no release and, as long as its commits give the same version, creates the release.

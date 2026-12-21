@@ -145,7 +145,7 @@ A job that adds files to the release should likewise skip the files already ther
 ### Refusals
 
 Cadence exits 2 and says why whenever it cannot number or publish a release safely, such as from a shallow clone or a commit outside the newest release's history.
-It refuses before it creates anything, except when GitHub refuses the release after the tag is pushed, which leaves the tag for a rerun to finish.
+It refuses before it creates anything, except when writing the notes or creating the release fails after the tag is pushed, which leaves the tag for a rerun to finish.
 [docs/reference.md](docs/reference.md#exit-codes-and-refusals) lists every case.
 
 ## Performance
