@@ -6,7 +6,7 @@ Every case in which cadence refuses.
 
 ## Exit codes and refusals
 
-Cadence exits 2, publishes nothing and says why when:
+Cadence exits 2 and says why when:
 
 - the clone is shallow, so it may lack the newest release;
 - the newest release is not in this commit's history, so the commit is older or on another branch;
@@ -23,3 +23,7 @@ Cadence exits 2, publishes nothing and says why when:
 - the newest tag on an earlier commit has no release, so that commit's own run has to finish it first;
 - this commit's tag has no release, and its commits give another version;
 - GitHub refuses the tag or the release.
+
+Each case but the last comes before cadence creates anything.
+`cadence release` pushes the tag first, so when writing the notes or creating the release fails after that, the tag stays.
+Running the workflow again on that commit finds the tag with no release and, as long as its commits give the same version, creates the release.
