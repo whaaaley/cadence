@@ -29,7 +29,7 @@ Cadence reads commits with the parser of [motto](https://github.com/whaaaley/mot
 ## Install
 
 In GitHub Actions nothing needs installing.
-Check out the whole history, set up Go, and run the version you want:
+Add a `release` job beside the job that runs your checks, here named `check`, check out the whole history, set up Go, and run the version you want:
 
 ```yaml
 release:
