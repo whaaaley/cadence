@@ -1,7 +1,7 @@
 [files]
 [files.".github/workflows/release.yaml"]
 
-[[files.".github/workflows/release.yaml".dbd87fb13f4f]]
+[[files.".github/workflows/release.yaml".167a85c03f01]]
 why = "cadence releases itself from its own source, where motto runs a pinned release of it."
 verdict = "project"
 behavior = "cadence is released by the code it releases"
