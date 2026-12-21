@@ -12,7 +12,7 @@ Cadence exits 2 and says why when:
 - the newest release is not in this commit's history, so the commit is older or on another branch;
 - this commit has the tag of a release older than the newest, since one commit gets one version;
 - a number in a release's tag, or in the next one, has more than nine digits;
-- the version would be v2.0.0 or later and the module path in the commit's top-level `go.mod` does not end in that major version, without which Go could not install it;
+- the version would be v2.0.0 or later, the commit has a top-level `go.mod`, and its module path does not end in that major version, without which Go could not install it; a project with no `go.mod` is never refused for this;
 - the arguments are wrong, or `git` fails.
 
 `cadence release` also refuses when:

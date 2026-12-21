@@ -5,6 +5,7 @@ description: "Numbers and publishes GitHub releases from Conventional Commits. U
 
 Run `cadence next` to see what version the checked out commit would release, and never pick or write down a number by hand
 It reads every commit since the newest `vX.Y.Z` tag, so fetch tags first
+It releases a project in any language, and only cadence itself needs Go
 
 Change the number by changing what the commits say, since the type of each one decides it: `!` or a `BREAKING CHANGE` footer for a breaking change, whatever the type, `feat` for something new, and any other type for a patch
 Fix a wrong type before pushing, because a published version can't be taken back
