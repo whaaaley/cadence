@@ -11,7 +11,7 @@ Fix a wrong type before pushing, because a published version can't be taken back
 
 Leave `cadence release` to GitHub Actions, where `GITHUB_SHA` names the commit the checks ran on
 It refuses to run elsewhere, and refuses when `GITHUB_SHA` is not the commit checked out
-Give the job `permissions: contents: write` and `GH_TOKEN: ${{ github.token }}`, which `gh` signs in with to create the tag and the release
+Give the job `permissions: { contents: write }`, and set `GH_TOKEN: ${{ github.token }}` under the step's `env`, which `gh` signs in with to create the tag and the release
 
 Pin cadence's version in the workflow, as `go run github.com/whaaaley/cadence@<version> release`, and check out with `fetch-depth: 0`
 
