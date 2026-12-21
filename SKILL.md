@@ -17,4 +17,7 @@ Pin cadence's version in the workflow, as `go run github.com/whaaaley/cadence@<v
 Run the workflow again when a release stops halfway, since that finishes the release under the same version
 Never delete or move a tag to free its number: a package mirror may hold it already
 
+Read exit 0 as the version printed, and published by `release`, and exit 2 as a refusal
+The `cadence:` line on `stderr` says why, and the `next:` line says what to do
+
 Pass `--stable` only when the user asks for 1.0.0, since it promises that only a major release breaks anyone
