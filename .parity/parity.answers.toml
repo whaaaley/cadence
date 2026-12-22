@@ -2,14 +2,14 @@
 [files.".github/workflows/check.yaml"]
 
 [[files.".github/workflows/check.yaml".5ee18547040e]]
-why = "canon and parity run checks of their own, on more platforms or with Node."
+why = "Only parity needs Node, to check its layout with konsistent, and it holds code for Windows alone, so it tests on three systems."
 verdict = "project"
-behavior = "cadence's CI runs cadence's own checks, on one platform"
+behavior = "cadence's CI runs cadence's own checks"
 
-[[files.".github/workflows/check.yaml".86ef50d44108]]
-why = "canon and parity run checks of their own, on more platforms or with Node."
+[[files.".github/workflows/check.yaml".e5aadf673ce6]]
+why = "Only parity needs Node, to check its layout with konsistent, and it holds code for Windows alone, so it tests on three systems."
 verdict = "project"
-behavior = "cadence's CI runs cadence's own checks, on one platform"
+behavior = "cadence's CI runs cadence's own checks"
 [files.".github/workflows/release.yaml"]
 
 [[files.".github/workflows/release.yaml".fde20db903fe]]
@@ -63,17 +63,17 @@ why = "Each project's docs describe its own commands, formats and benchmarks und
 verdict = "project"
 behavior = "what each project's long-form docs say"
 
-[[files."docs/reference.md".a15de7734563]]
-why = "Each project's docs describe its own commands, formats and benchmarks under the shared file names and sections."
-verdict = "project"
-behavior = "what each project's long-form docs say"
-
 [[files."docs/reference.md".c75d689c1c9c]]
 why = "Each project's docs describe its own commands, formats and benchmarks under the shared file names and sections."
 verdict = "project"
 behavior = "what each project's long-form docs say"
 
 [[files."docs/reference.md".e51e141ed28d]]
+why = "Each project's docs describe its own commands, formats and benchmarks under the shared file names and sections."
+verdict = "project"
+behavior = "what each project's long-form docs say"
+
+[[files."docs/reference.md".e8e39a303e44]]
 why = "Each project's docs describe its own commands, formats and benchmarks under the shared file names and sections."
 verdict = "project"
 behavior = "what each project's long-form docs say"
