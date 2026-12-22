@@ -1,0 +1,6 @@
+version = 1
+files = [
+  "scripts/check",
+  ".github/workflows/**",
+  ".canon/**",
+]
