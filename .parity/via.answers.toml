@@ -119,17 +119,17 @@ why = "Each project's comparison table names its own competitors, so the command
 verdict = "project"
 behavior = "which tools and rows scripts/compared tries"
 
+[[files."scripts/compared".65ecc8a7dbc4]]
+why = "Each project's comparison table names its own competitors, so the commands tried and the results expected differ."
+verdict = "project"
+behavior = "which tools and rows scripts/compared tries"
+
+[[files."scripts/compared".67a603155b7f]]
+why = "Each project's comparison table names its own competitors, so the commands tried and the results expected differ."
+verdict = "project"
+behavior = "which tools and rows scripts/compared tries"
+
 [[files."scripts/compared".763f9bc10ff3]]
-why = "Each project's comparison table names its own competitors, so the commands tried and the results expected differ."
-verdict = "project"
-behavior = "which tools and rows scripts/compared tries"
-
-[[files."scripts/compared".9b4e585d43ba]]
-why = "Each project's comparison table names its own competitors, so the commands tried and the results expected differ."
-verdict = "project"
-behavior = "which tools and rows scripts/compared tries"
-
-[[files."scripts/compared".c365ab2c4cc6]]
 why = "Each project's comparison table names its own competitors, so the commands tried and the results expected differ."
 verdict = "project"
 behavior = "which tools and rows scripts/compared tries"

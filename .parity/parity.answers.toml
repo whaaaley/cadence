@@ -137,7 +137,7 @@ verdict = "project"
 behavior = "scripts/check runs cadence's own lint, test and rule checks"
 [files."scripts/compared"]
 
-[[files."scripts/compared".4933469e85f6]]
+[[files."scripts/compared".3bceba573699]]
 why = "Each project's comparison table names its own competitors, so the commands tried and the results expected differ."
 verdict = "project"
 behavior = "which tools and rows scripts/compared tries"
@@ -167,7 +167,7 @@ why = "Each project's comparison table names its own competitors, so the command
 verdict = "project"
 behavior = "which tools and rows scripts/compared tries"
 
-[[files."scripts/compared".dd0220b83c5e]]
+[[files."scripts/compared".e1c170db2435]]
 why = "Each project's comparison table names its own competitors, so the commands tried and the results expected differ."
 verdict = "project"
 behavior = "which tools and rows scripts/compared tries"

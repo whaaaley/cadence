@@ -33,14 +33,17 @@ repository() {
   done
 }
 
+# Prints what the command after the folder $1 prints there, or - when it fails.
+version() {
+  (cd "$1" && "${@:2}" 2>/dev/null) || echo -
+}
+
 # Expects the versions $2, $3 and $4 from cadence, svu and git-cliff in the folder $1, where - is a refusal.
 try() {
-  local folder=$1 got=()
+  local folder=$1 got
   shift
-  for tool in "$work/cadence next" "$svu next" "$cliff --bumped-version"; do
-    got+=("$(cd "$folder" && $tool 2>/dev/null || echo -)")
-  done
-  [ "${got[*]}" = "$*" ] || { echo "$(git -C "$folder" log --format=%s%d | tr '\n' '|'): wanted $*, got ${got[*]}"; bad=1; }
+  got="$(version "$folder" "$work/cadence" next) $(version "$folder" "$svu" next) $(version "$folder" "$cliff" --bumped-version)"
+  [ "$got" = "$*" ] || { echo "$(git -C "$folder" log --format=%s%d | tr '\n' '|'): wanted $*, got $got"; bad=1; }
 }
 
 repository "feat: a"
