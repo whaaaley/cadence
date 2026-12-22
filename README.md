@@ -7,6 +7,7 @@
 </p>
 
 Cadence is a command-line tool that picks a project's next version number from its [Conventional Commits](https://www.conventionalcommits.org/) and publishes it as a GitHub release.
+Install it with `go install github.com/whaaaley/cadence@latest`; [Install](#install) shows how to run it in GitHub Actions, where nothing needs installing.
 
 ```sh
 cadence next
