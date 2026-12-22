@@ -51,7 +51,7 @@ release:
         go-version: stable
     - env:
         GH_TOKEN: ${{ github.token }}
-      run: go run github.com/whaaaley/cadence@v0.2.11 release
+      run: go run github.com/whaaaley/cadence@v0.2.15 release
 ```
 
 Keep `cancel-in-progress: false`, since a run cut short between the tag and the release leaves a tag with no release.
