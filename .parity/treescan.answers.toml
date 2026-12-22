@@ -61,7 +61,7 @@ verdict = "project"
 behavior = "what each project's long-form docs say"
 [files."scripts/loc.sh"]
 
-[[files."scripts/loc.sh".8a1d54d67ef3]]
+[[files."scripts/loc.sh".8f591a6f55ef]]
 why = "Each project counts its own files and the competitors it is compared with."
 verdict = "project"
 behavior = "which files and competitors scripts/loc.sh counts"
