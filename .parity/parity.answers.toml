@@ -12,7 +12,7 @@ verdict = "project"
 behavior = "cadence's CI runs cadence's own checks, on one platform"
 [files.".github/workflows/release.yaml"]
 
-[[files.".github/workflows/release.yaml".44d346aac1f2]]
+[[files.".github/workflows/release.yaml".8062f79e1e37]]
 why = "cadence releases itself from its own source, where the others run the release they pin."
 verdict = "project"
 behavior = "cadence is released by the code it releases"
@@ -24,7 +24,7 @@ verdict = "project"
 behavior = "which local files git leaves out, and which scripts the project runs"
 [files.".hooks/commit-msg"]
 
-[[files.".hooks/commit-msg".1dd371543b26]]
+[[files.".hooks/commit-msg".fb15d44a7873]]
 why = "cadence names the motto release its go.mod requires, since a bare path would need motto's dependencies in its go.sum."
 verdict = "project"
 behavior = "cadence checks commits with the motto it depends on"
