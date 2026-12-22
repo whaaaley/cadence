@@ -17,6 +17,13 @@ git config --global user.email bench@example.com
 git config --global init.defaultBranch main
 bad=0
 
+# Expects cadence to refuse the folder $1 with the exit status $2 and the text $3 on stderr.
+refuse() {
+  local out code=0
+  out=$(cd "$1" && "$work/cadence" next 2>&1 >/dev/null) || code=$?
+  [[ $code = "$2" && $out == *"$3"* ]] || { echo "cadence exited $code, wanted $2 with $3: $out"; bad=1; }
+}
+
 # Starts a repository of the subjects given, where a word that starts with v tags the commit before it.
 repository() {
   rm -rf repository
@@ -54,6 +61,7 @@ repository "feat: a" v0.1.0 "fix: b"
 rm -rf shallow
 git clone -q --depth 1 --no-tags "file://$work/repository" shallow
 try shallow - v0.0.1 0.1.0
+refuse shallow 2 "this clone is shallow"
 # The newest tag on a branch the head does not hold.
 repository "feat: a" v0.1.0
 git -C repository checkout -q -b side
@@ -62,4 +70,5 @@ git -C repository tag v0.2.0
 git -C repository checkout -q main
 git -C repository commit -q --allow-empty -m "fix: c"
 try repository - v0.2.1 v0.1.1
+refuse repository 2 "v0.2.0, the newest release, is not in this commit's history"
 exit "$bad"
