@@ -2,7 +2,7 @@
 
 [Back to the README](../README.md)
 
-Every case in which cadence refuses.
+This page lists every case in which cadence refuses.
 
 ## Exit codes and refusals
 
