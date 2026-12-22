@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+set -euo pipefail
+[ "$#" = 2 ] || { echo "usage: scripts/compared <svu> <git-cliff>" >&2; exit 2; }
+svu=$(realpath "$1")
+cliff=$(realpath "$2")
+cd "$(dirname "$0")/.."
+
+# Tries each row of the README's Compared with other tools table on this checkout's cadence and the svu and git-cliff programs given.
+# It prints each version that differs from the table's, and exits 1 when there is one.
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+go build -o "$work/cadence" .
+cd "$work"
+export GIT_CONFIG_GLOBAL="$work/gitconfig" GIT_CONFIG_NOSYSTEM=1
+git config --global user.name bench
+git config --global user.email bench@example.com
+git config --global init.defaultBranch main
+bad=0
+
+# Starts a repository of the subjects given, where a word that starts with v tags the commit before it.
+repository() {
+  rm -rf repository
+  git init -q repository
+  for subject; do
+    case $subject in v*) git -C repository tag "$subject" ;; *) git -C repository commit -q --allow-empty -m "$subject" ;; esac
+  done
+}
+
+# Expects the versions $2, $3 and $4 from cadence, svu and git-cliff in the folder $1, where - is a refusal.
+try() {
+  local folder=$1 got=()
+  shift
+  for tool in "$work/cadence next" "$svu next" "$cliff --bumped-version"; do
+    got+=("$(cd "$folder" && $tool 2>/dev/null || echo -)")
+  done
+  [ "${got[*]}" = "$*" ] || { echo "$(git -C "$folder" log --format=%s%d | tr '\n' '|'): wanted $*, got ${got[*]}"; bad=1; }
+}
+
+repository "feat: a"
+try repository v0.1.0 v0.1.0 0.1.0
+repository "feat: a" v0.1.0 "docs: b"
+try repository v0.1.1 v0.1.0 v0.1.1
+repository "feat: a" v0.1.0 "fix: b"
+try repository v0.1.1 v0.1.1 v0.1.1
+repository "feat: a" v0.1.0 "feat: b" "fix: c"
+try repository v0.2.0 v0.2.0 v0.2.0
+repository "feat: a" v0.1.0 "feat!: b"
+try repository v0.2.0 v1.0.0 v1.0.0
+[ "$(cd repository && "$svu" next --v0)" = v0.2.0 ] || { echo "svu next --v0 did not print v0.2.0"; bad=1; }
+repository "feat: a" v1.2.3 "feat!: b"
+try repository v2.0.0 v2.0.0 v2.0.0
+# A clone that holds only the newest commit, so no tag.
+repository "feat: a" v0.1.0 "fix: b"
+rm -rf shallow
+git clone -q --depth 1 --no-tags "file://$work/repository" shallow
+try shallow - v0.0.1 0.1.0
+# The newest tag on a branch the head does not hold.
+repository "feat: a" v0.1.0
+git -C repository checkout -q -b side
+git -C repository commit -q --allow-empty -m "feat: b"
+git -C repository tag v0.2.0
+git -C repository checkout -q main
+git -C repository commit -q --allow-empty -m "fix: c"
+try repository - v0.2.1 v0.1.1
+exit "$bad"

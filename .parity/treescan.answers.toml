@@ -59,3 +59,9 @@ behavior = "what each project's long-form docs say"
 why = "Only a project whose reference, benchmarks or techniques outgrow its README keeps this page in docs/."
 verdict = "project"
 behavior = "what each project's long-form docs say"
+[files."scripts/loc.sh"]
+
+[[files."scripts/loc.sh".8a1d54d67ef3]]
+why = "Each project counts its own files and the competitors it is compared with."
+verdict = "project"
+behavior = "which files and competitors scripts/loc.sh counts"

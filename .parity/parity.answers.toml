@@ -84,10 +84,25 @@ verdict = "project"
 behavior = "what each project's long-form docs say"
 [files."scripts/bench"]
 
-[[files."scripts/bench".file]]
-why = "Each project keeps scripts only its own benchmarks, sources, hooks or issues need."
+[[files."scripts/bench".01f3614f831a]]
+why = "Each project's benchmark times its own command, against the tools closest to it, so the programs, versions and workload differ."
 verdict = "project"
-behavior = "which local files git leaves out, and which scripts the project runs"
+behavior = "which programs scripts/bench builds and times"
+
+[[files."scripts/bench".23bc0af832b9]]
+why = "Each project's benchmark times its own command, against the tools closest to it, so the programs, versions and workload differ."
+verdict = "project"
+behavior = "which programs scripts/bench builds and times"
+
+[[files."scripts/bench".7c38a9f64a28]]
+why = "Each project's benchmark times its own command, against the tools closest to it, so the programs, versions and workload differ."
+verdict = "project"
+behavior = "which programs scripts/bench builds and times"
+
+[[files."scripts/bench".e2a29fd7ff80]]
+why = "Each project's benchmark times its own command, against the tools closest to it, so the programs, versions and workload differ."
+verdict = "project"
+behavior = "which programs scripts/bench builds and times"
 [files."scripts/bench-compare"]
 
 [[files."scripts/bench-compare".file]]
@@ -122,10 +137,45 @@ verdict = "project"
 behavior = "scripts/check runs cadence's own lint, test and rule checks"
 [files."scripts/compared"]
 
-[[files."scripts/compared".file]]
-why = "Each project keeps scripts only its own benchmarks, sources, hooks or issues need."
+[[files."scripts/compared".151759cb7833]]
+why = "Each project's comparison table names its own competitors, so the commands tried and the results expected differ."
 verdict = "project"
-behavior = "which local files git leaves out, and which scripts the project runs"
+behavior = "which tools and rows scripts/compared tries"
+
+[[files."scripts/compared".1a56e699c49a]]
+why = "Each project's comparison table names its own competitors, so the commands tried and the results expected differ."
+verdict = "project"
+behavior = "which tools and rows scripts/compared tries"
+
+[[files."scripts/compared".4c2d85c2053a]]
+why = "Each project's comparison table names its own competitors, so the commands tried and the results expected differ."
+verdict = "project"
+behavior = "which tools and rows scripts/compared tries"
+
+[[files."scripts/compared".4d333e92a4cd]]
+why = "Each project's comparison table names its own competitors, so the commands tried and the results expected differ."
+verdict = "project"
+behavior = "which tools and rows scripts/compared tries"
+
+[[files."scripts/compared".89abb23739b1]]
+why = "Each project's comparison table names its own competitors, so the commands tried and the results expected differ."
+verdict = "project"
+behavior = "which tools and rows scripts/compared tries"
+
+[[files."scripts/compared".9a41ee8d6447]]
+why = "Each project's comparison table names its own competitors, so the commands tried and the results expected differ."
+verdict = "project"
+behavior = "which tools and rows scripts/compared tries"
+
+[[files."scripts/compared".dd0220b83c5e]]
+why = "Each project's comparison table names its own competitors, so the commands tried and the results expected differ."
+verdict = "project"
+behavior = "which tools and rows scripts/compared tries"
+
+[[files."scripts/compared".f153e00bec2a]]
+why = "Each project's comparison table names its own competitors, so the commands tried and the results expected differ."
+verdict = "project"
+behavior = "which tools and rows scripts/compared tries"
 [files."scripts/hooks/post-commit"]
 
 [[files."scripts/hooks/post-commit".file]]
@@ -150,7 +200,7 @@ why = "Line 3 names each repo's own code and comparisons, and only parity's coun
 verdict = "project"
 behavior = "what cadence's chart counts"
 
-[[files."scripts/loc.sh".f5af41732e70]]
+[[files."scripts/loc.sh".8a32c81c817e]]
 why = "Line 3 names each repo's own code and comparisons, and only parity's count leaves out Python comments."
 verdict = "project"
 behavior = "what cadence's chart counts"

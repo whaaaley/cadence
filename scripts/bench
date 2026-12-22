@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+set -euo pipefail
+[ "$#" = 2 ] || { echo "usage: scripts/bench <svu> <git-cliff>" >&2; exit 2; }
+svu=$(realpath "$1")
+cliff=$(realpath "$2")
+cd "$(dirname "$0")/.."
+
+# Times cadence at its newest tag against the svu and git-cliff programs given, each naming the next version of one repository, BENCH_RUNS times each (40 by default).
+# The repository holds 1,000 commits, and its release v0.1.0 is on the 900th.
+# It writes results.json, results-time.svg and results-memory.svg, and needs GNU time, which macOS names gtime.
+# It refuses to start while the one-minute load is above 1.5, unless BENCH_ANY_LOAD=1 is set.
+# uptime and the tools translate what they print, and it is read in English.
+export LC_ALL=C
+load=$(uptime | sed 's/.*load averages*: *//; s/[, ].*//')
+[[ $load =~ ^[0-9]+(\.[0-9]+)?$ ]] || { echo "cannot read the load from uptime: $load" >&2; exit 1; }
+if [ "${BENCH_ANY_LOAD:-}" != 1 ] && awk "BEGIN { exit !($load > 1.5) }"; then
+  echo "the load is $load, too busy to time anything: try again when it is at most 1.5" >&2
+  exit 1
+fi
+gnutime=$(command -v gtime || echo /usr/bin/time)
+work=$(mktemp -d)
+trap 'git worktree remove --force "$work/src" 2>/dev/null; rm -rf "$work"' EXIT
+tag=$(git describe --tags --abbrev=0)
+git worktree add -q --detach "$work/src" "$tag"
+(cd "$work/src" && go build -o "$work/cadence" .)
+go build -o "$work/bench" ./bench
+git init -q "$work/repository"
+awk 'BEGIN {
+  split("feat fix docs test chore", types)
+  for (n = 1; n <= 1000; n++) {
+    subject = types[n % 5 + 1] ": change " n
+    printf "commit refs/heads/main\ncommitter bench <bench@example.com> %d +0000\ndata %d\n%s\n", 1700000000 + n, length(subject), subject
+    if (n == 900) print "reset refs/tags/v0.1.0\nfrom refs/heads/main\n"
+  }
+}' | git -C "$work/repository" fast-import --quiet
+git -C "$work/repository" symbolic-ref HEAD refs/heads/main
+"$work/bench" "${BENCH_RUNS:-40}" "$load" "$gnutime" "$work" "$work/cadence" "$tag" "$svu" "$("$svu" --version 2>&1 | awk '$1 == "GitVersion:" { print $2 }')" "$cliff" "$("$cliff" --version | sed 's/^git-cliff /v/')"

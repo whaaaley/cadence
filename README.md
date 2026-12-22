@@ -157,12 +157,54 @@ It refuses before it creates anything, except when writing the notes or creating
 
 ## Performance
 
+`scripts/bench` times cadence's newest tag against [svu](https://github.com/caarlos0/svu) and [git-cliff](https://git-cliff.org/), and takes both programs as paths:
+
+```sh
+BENCH_RUNS=100 scripts/bench "$(command -v svu)" "$(command -v git-cliff)"
+```
+
+It needs GNU time, which macOS names `gtime`.
+It refuses to start while the one-minute load is above 1.5, unless `BENCH_ANY_LOAD=1` is set, and `results.json` records the load.
+
+### Time
+
+<img src="results-time.svg" width="100%" alt="Time of cadence, svu and git-cliff to name the next version">
+
+Each tool names the next version of one repository, 100 times in turn, after three rounds that are not counted, and must print v0.2.0 every time.
+The repository holds 1,000 commits, with its last release on the 900th.
+The median is 8.6 ms for cadence, 7.6 ms for svu and 128 ms for git-cliff.
+
+### Memory
+
+<img src="results-memory.svg" width="100%" alt="Peak memory of cadence, svu and git-cliff naming the next version">
+
+Memory is the peak of the largest process in one run, any `git` it starts included: 4.5 MiB for cadence, 10.7 MiB for svu and 16.4 MiB for git-cliff.
+
 ### Size
 
-<img src="results-size.svg" width="100%" alt="Lines of code of cadence">
+<img src="results-size.svg" width="100%" alt="Lines of code of cadence, svu and git-cliff">
 
-The chart counts cadence's own Go code, tests included, without blanks, comments or generated code.
+The chart counts the Go code of cadence and svu and the Rust code of git-cliff, tests included, without blanks, comments or generated code.
 `scripts/loc.sh` draws it again from the tracked files.
+
+## Compared with other tools
+
+[svu](https://github.com/caarlos0/svu) and [git-cliff](https://git-cliff.org/) also pick the next version from Conventional Commits.
+The table compares `cadence next` with `svu next` and `git-cliff --bumped-version` at their defaults, and `scripts/compared` tries its rows on all three tools:
+
+| Since the last release | cadence | svu | git-cliff |
+|---|---|---|---|
+| Only a fix | patch | patch | patch |
+| Only documentation | patch | no new version | patch |
+| A feature | minor | minor | minor |
+| A breaking change before 1.0.0 | minor | major, or minor with `--v0` | major |
+| A breaking change from 1.0.0 on | major | major | major |
+| No release yet | v0.1.0 | v0.1.0 | 0.1.0 |
+| A shallow clone without the tags | refused | v0.0.1 | 0.1.0 |
+| The newest tag is on another branch | refused | the patch after that tag | the patch after the newest tag on this branch |
+
+cadence also publishes the release on GitHub, with `cadence release`.
+Choose svu when another tool publishes the release, and git-cliff when the project keeps a changelog file.
 
 ## Project structure
 
@@ -172,6 +214,7 @@ src/
   cli/                        the command, its usage page and its exit codes
   release/                    reads the history, picks the version and publishes it
   version/                    reads, orders and raises version numbers
+bench/                        the program scripts/bench times the three tools with
 docs/
   reference.md                every exit code and refusal
 SKILL.md                      rules for coding agents that set up or read releases
@@ -180,9 +223,14 @@ AGENTS.md, CLAUDE.md          links to this README, for coding agents
 .hooks/                       the maintainer's Git hooks
 .parity/                      which files cadence keeps in step with its sibling projects
 .gitattributes                checks every text file out with LF line endings, on every platform
+results.json                  benchmark measurements
+results-time.svg              the time chart above, drawn from results.json
+results-memory.svg            the memory chart above, drawn from results.json
 results-size.svg              the lines-of-code chart above
 scripts/
   check                       runs the lint, test and rule checks
+  bench                       times cadence against svu and git-cliff
+  compared                    tries each row of the comparison table
   loc.sh                      draws results-size.svg
 .github/
   workflows/                  runs the checks, and releases main once they pass
