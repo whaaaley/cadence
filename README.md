@@ -222,6 +222,7 @@ AGENTS.md, CLAUDE.md          links to this README, for coding agents
 .canon/                       cadence's rules, checked by canon
 .hooks/                       the maintainer's Git hooks
 .parity/                      which files cadence keeps in step with its sibling projects
+countersign.toml              the checks, workflows and rules only the maintainer may approve changes to
 .gitattributes                checks every text file out with LF line endings, on every platform
 results.json                  benchmark measurements
 results-time.svg              the time chart above, drawn from results.json
