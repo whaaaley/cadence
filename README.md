@@ -222,7 +222,7 @@ AGENTS.md, CLAUDE.md          links to this README, for coding agents
 .canon/                       cadence's rules, checked by canon
 .hooks/                       the maintainer's Git hooks
 .parity/                      which files cadence keeps in step with its sibling projects
-countersign.toml              the checks, workflows and rules only the maintainer may approve changes to
+countersign.toml              the checks, hooks, workflows and rules only the maintainer may approve changes to
 .gitattributes                checks every text file out with LF line endings, on every platform
 results.json                  benchmark measurements
 results-time.svg              the time chart above, drawn from results.json
@@ -234,6 +234,7 @@ scripts/
   compared                    tries each row of the comparison table
   loc.sh                      draws results-size.svg
 .github/
+  actions/go/                 sets up Go in a workflow, and keeps its build and test results between runs
   workflows/                  runs the checks, and releases main once they pass
 ```
 

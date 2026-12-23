@@ -1,12 +1,12 @@
 [files]
 [files.".github/workflows/check.yaml"]
 
-[[files.".github/workflows/check.yaml".8d10c93cf956]]
+[[files.".github/workflows/check.yaml".cdd773158d82]]
 why = "canon and parity run checks of their own, on more platforms or with Node."
 verdict = "project"
 behavior = "cadence's CI runs cadence's own checks, on one platform"
 
-[[files.".github/workflows/check.yaml".bb96fac52b78]]
+[[files.".github/workflows/check.yaml".eb2f0af2c4a3]]
 why = "canon and parity run checks of their own, on more platforms or with Node."
 verdict = "project"
 behavior = "cadence's CI runs cadence's own checks, on one platform"
@@ -115,11 +115,6 @@ why = "Each project's checks differ by what it builds and tests; the github func
 verdict = "project"
 behavior = "scripts/check runs cadence's own lint, test and rule checks"
 
-[[files."scripts/check".5be0e21c7f70]]
-why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
-verdict = "project"
-behavior = "scripts/check runs cadence's own lint, test and rule checks"
-
 [[files."scripts/check".96d32c03afc6]]
 why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
 verdict = "project"
@@ -131,6 +126,11 @@ verdict = "project"
 behavior = "scripts/check runs cadence's own lint, test and rule checks"
 
 [[files."scripts/check".bebbadf0b699]]
+why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
+verdict = "project"
+behavior = "scripts/check runs cadence's own lint, test and rule checks"
+
+[[files."scripts/check".ed301eee87af]]
 why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
 verdict = "project"
 behavior = "scripts/check runs cadence's own lint, test and rule checks"

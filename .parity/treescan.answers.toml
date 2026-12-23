@@ -1,17 +1,17 @@
 [files]
 [files.".github/workflows/check.yaml"]
 
-[[files.".github/workflows/check.yaml".0d65bf566824]]
+[[files.".github/workflows/check.yaml".508e8a22adf5]]
+why = "treescan is a library that builds with and without cgo, so its CI covers three platforms and its third-party sources."
+verdict = "project"
+behavior = "cadence's CI runs cadence's own checks, on one platform"
+
+[[files.".github/workflows/check.yaml".61ecd1163611]]
 why = "treescan is a library that builds with and without cgo, so its CI covers three platforms and its third-party sources."
 verdict = "project"
 behavior = "cadence's CI runs cadence's own checks, on one platform"
 
 [[files.".github/workflows/check.yaml".62272626868c]]
-why = "treescan is a library that builds with and without cgo, so its CI covers three platforms and its third-party sources."
-verdict = "project"
-behavior = "cadence's CI runs cadence's own checks, on one platform"
-
-[[files.".github/workflows/check.yaml".6ce52d624dc1]]
 why = "treescan is a library that builds with and without cgo, so its CI covers three platforms and its third-party sources."
 verdict = "project"
 behavior = "cadence's CI runs cadence's own checks, on one platform"
