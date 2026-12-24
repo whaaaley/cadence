@@ -14,14 +14,16 @@ Run `cadence release` in GitHub Actions after the checks pass, and each push to 
 
 ### Install
 
-To run cadence on your own machine, install it with the Go version listed in [go.mod](go.mod), or later:
+With [Go](https://go.dev/dl/) 1.21 or later, run:
 
 ```sh
 go install github.com/whaaaley/cadence@latest
+cadence --version
 ```
 
-`go install` puts `cadence` in Go's bin folder, usually `~/go/bin`, which needs to be on your `PATH`.
-In GitHub Actions nothing needs installing.
+If the second line says `command not found`, add Go's bin folder, usually `~/go/bin`, to your `PATH`.
+
+In GitHub Actions nothing needs installing: [Release from GitHub Actions](#release-from-github-actions) runs it.
 
 ### First run
 
