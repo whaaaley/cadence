@@ -41,12 +41,6 @@ behavior = "cadence releases a command after one check job"
 why = "The comments describe each project's own jobs and what it ships."
 verdict = "project"
 behavior = "cadence releases a command after one check job"
-[files.".hooks/commit-msg"]
-
-[[files.".hooks/commit-msg".db73d6dff166]]
-why = "cadence names the motto release its go.mod requires, since a bare path would need motto's dependencies in its go.sum."
-verdict = "project"
-behavior = "cadence checks commits with the motto it depends on"
 [files."docs/benchmarks.md"]
 
 [[files."docs/benchmarks.md".file]]
