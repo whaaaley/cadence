@@ -7,29 +7,36 @@
 </p>
 
 Cadence is a command-line tool that picks a project's next version number from its [Conventional Commits](https://www.conventionalcommits.org/) and publishes it as a GitHub release.
-Install it with `go install github.com/whaaaley/cadence@latest`; [Install](#install) shows how to run it in GitHub Actions, where nothing needs installing.
+
+Run `cadence release` in GitHub Actions after the checks pass, and each push to the main branch becomes a release with the right number.
+
+## Quick start
+
+### Install
+
+To run cadence on your own machine, install it with the Go version listed in [go.mod](go.mod), or later:
+
+```sh
+go install github.com/whaaaley/cadence@latest
+```
+
+`go install` puts `cadence` in Go's bin folder, usually `~/go/bin`, which needs to be on your `PATH`.
+In GitHub Actions nothing needs installing.
+
+### First run
+
+In a clone whose commits are [Conventional Commits](https://www.conventionalcommits.org/), print the version the newest commit would release:
 
 ```sh
 cadence next
 # v0.3.0
 ```
 
-Run `cadence release` in GitHub Actions after the checks pass, and each push to the main branch becomes a release with the right number.
+It publishes nothing.
+In a repository with no release yet it prints `v0.1.0`.
 
-## Background
+### Release from GitHub Actions
 
-A version picked by hand gets forgotten or picked wrong.
-A version kept in a file has to be edited in the commit it describes.
-The commits already say what changed, so cadence reads the number from them.
-
-A release can't be taken back, since package mirrors keep every version they have seen.
-Cadence therefore refuses to publish whenever the history in front of it might be hiding a newer release, and it never moves or reuses a tag.
-
-Cadence reads commits with the parser of [motto](https://github.com/whaaaley/motto), which checks each commit as it is written, so the two never disagree on what a commit says.
-
-## Install
-
-In GitHub Actions nothing needs installing.
 Cadence releases a project in any language, and the job sets up Go only to run cadence itself.
 Add a `release` job beside the job that runs your checks, here named `check`, check out the whole history, set up Go, and run the version you want:
 
@@ -57,13 +64,18 @@ release:
 Keep `cancel-in-progress: false`, since a run cut short between the tag and the release leaves a tag with no release.
 GitHub keeps one run waiting and replaces it when a newer push lands, whose release then holds the commits of both.
 
-To run `cadence next` on your own machine, install it with the Go version listed in [go.mod](go.mod), or later:
-
-```sh
-go install github.com/whaaaley/cadence@latest
-```
-
 Cadence runs `git`, and `cadence release` runs [gh](https://cli.github.com/), which GitHub's runners come with.
+
+## Background
+
+A version picked by hand gets forgotten or picked wrong.
+A version kept in a file has to be edited in the commit it describes.
+The commits already say what changed, so cadence reads the number from them.
+
+A release can't be taken back, since package mirrors keep every version they have seen.
+Cadence therefore refuses to publish whenever the history in front of it might be hiding a newer release, and it never moves or reuses a tag.
+
+Cadence reads commits with the parser of [motto](https://github.com/whaaaley/motto), which checks each commit as it is written, so the two never disagree on what a commit says.
 
 ## Usage
 
