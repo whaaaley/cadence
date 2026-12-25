@@ -177,7 +177,7 @@ It refuses before it creates anything, except when writing the notes or creating
 BENCH_RUNS=100 scripts/bench "$(command -v svu)" "$(command -v git-cliff)"
 ```
 
-It needs GNU time, which macOS names `gtime`.
+It needs [hyperfine](https://github.com/sharkdp/hyperfine) and GNU time, which macOS names `gtime`.
 It refuses to start while the one-minute load is above 1.5, unless `BENCH_ANY_LOAD=1` is set, and `results.json` records the load.
 
 ### Time
