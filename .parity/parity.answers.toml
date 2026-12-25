@@ -1,17 +1,12 @@
 [files]
 [files.".github/workflows/check.yaml"]
 
+[[files.".github/workflows/check.yaml".456f893ebef8]]
+why = "Only parity needs Node, to check its layout with konsistent, and it holds code for Windows alone, so it tests on three systems."
+verdict = "project"
+behavior = "cadence's CI runs cadence's own checks"
+
 [[files.".github/workflows/check.yaml".5ee18547040e]]
-why = "Only parity needs Node, to check its layout with konsistent, and it holds code for Windows alone, so it tests on three systems."
-verdict = "project"
-behavior = "cadence's CI runs cadence's own checks"
-
-[[files.".github/workflows/check.yaml".e09d7281cd0b]]
-why = "Only parity needs Node, to check its layout with konsistent, and it holds code for Windows alone, so it tests on three systems."
-verdict = "project"
-behavior = "cadence's CI runs cadence's own checks"
-
-[[files.".github/workflows/check.yaml".eb2f0af2c4a3]]
 why = "Only parity needs Node, to check its layout with konsistent, and it holds code for Windows alone, so it tests on three systems."
 verdict = "project"
 behavior = "cadence's CI runs cadence's own checks"

@@ -48,9 +48,11 @@ func (v Version) Next(bump Bump) Version {
 	}
 	switch bump {
 	case Major:
-		return Version{v.Major + 1, 0, 0}
+		v = Version{v.Major + 1, 0, 0}
 	case Minor:
-		return Version{v.Major, v.Minor + 1, 0}
+		v = Version{v.Major, v.Minor + 1, 0}
+	case Patch:
+		v.Patch++
 	}
-	return Version{v.Major, v.Minor, v.Patch + 1}
+	return v
 }

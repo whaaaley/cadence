@@ -1,12 +1,32 @@
 [files]
 [files.".github/workflows/check.yaml"]
 
-[[files.".github/workflows/check.yaml".990a68db2dd4]]
+[[files.".github/workflows/check.yaml".0729695b5ce0]]
 why = "canon and parity run checks of their own, on more platforms or with Node."
 verdict = "project"
 behavior = "cadence's CI runs cadence's own checks, on one platform"
 
-[[files.".github/workflows/check.yaml".eb2f0af2c4a3]]
+[[files.".github/workflows/check.yaml".19eb66ccb550]]
+why = "canon and parity run checks of their own, on more platforms or with Node."
+verdict = "project"
+behavior = "cadence's CI runs cadence's own checks, on one platform"
+
+[[files.".github/workflows/check.yaml".1a73787692e9]]
+why = "canon and parity run checks of their own, on more platforms or with Node."
+verdict = "project"
+behavior = "cadence's CI runs cadence's own checks, on one platform"
+
+[[files.".github/workflows/check.yaml".3a920d130c23]]
+why = "canon and parity run checks of their own, on more platforms or with Node."
+verdict = "project"
+behavior = "cadence's CI runs cadence's own checks, on one platform"
+
+[[files.".github/workflows/check.yaml".d7469cfcde2b]]
+why = "canon and parity run checks of their own, on more platforms or with Node."
+verdict = "project"
+behavior = "cadence's CI runs cadence's own checks, on one platform"
+
+[[files.".github/workflows/check.yaml".e8ce50f1bcfc]]
 why = "canon and parity run checks of their own, on more platforms or with Node."
 verdict = "project"
 behavior = "cadence's CI runs cadence's own checks, on one platform"

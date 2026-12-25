@@ -1,4 +1,10 @@
 [files]
+[files.".github/workflows/check.yaml"]
+
+[[files.".github/workflows/check.yaml".3ab0448a565c]]
+why = "treescan is a library that builds with and without cgo, so its CI covers three platforms and its third-party sources."
+verdict = "project"
+behavior = "cadence's CI runs cadence's own checks, on one platform"
 [files.".github/workflows/release.yaml"]
 
 [[files.".github/workflows/release.yaml".333342c8254a]]
