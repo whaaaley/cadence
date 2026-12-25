@@ -1,7 +1,7 @@
 [files]
 [files.".github/workflows/check.yaml"]
 
-[[files.".github/workflows/check.yaml".8d10c93cf956]]
+[[files.".github/workflows/check.yaml".990a68db2dd4]]
 why = "canon and parity run checks of their own, on more platforms or with Node."
 verdict = "project"
 behavior = "cadence's CI runs cadence's own checks, on one platform"
