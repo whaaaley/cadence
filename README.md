@@ -6,6 +6,8 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License: MIT"></a>
 </p>
 
+**Push your work, and the next version numbers and releases itself.**
+
 Cadence is a command-line tool that picks a project's next version number from its [Conventional Commits](https://www.conventionalcommits.org/) and publishes it as a GitHub release.
 
 Run `cadence release` in GitHub Actions after the checks pass, and each push to the main branch becomes a release with the right number.
