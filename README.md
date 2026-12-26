@@ -208,7 +208,7 @@ The chart counts the Go code of cadence and svu and the Rust code of git-cliff, 
 [svu](https://github.com/caarlos0/svu) and [git-cliff](https://git-cliff.org/) also pick the next version from Conventional Commits.
 The table compares `cadence next` with `svu next` and `git-cliff --bumped-version` at their defaults, and `scripts/compared` tries its rows on all three tools:
 
-| Since the last release | cadence | svu | git-cliff |
+| Since the last release | Cadence | svu | git-cliff |
 |---|---|---|---|
 | Only a fix | patch | patch | patch |
 | Only documentation | patch | no new version | patch |
@@ -219,7 +219,7 @@ The table compares `cadence next` with `svu next` and `git-cliff --bumped-versio
 | A shallow clone without the tags | refused | v0.0.1 | 0.1.0 |
 | The newest tag is on another branch | refused | the patch after that tag | the patch after the newest tag on this branch |
 
-cadence also publishes the release on GitHub, with `cadence release`.
+Cadence also publishes the release on GitHub, with `cadence release`.
 Choose svu when another tool publishes the release, and git-cliff when the project keeps a changelog file.
 
 ## Project structure
@@ -236,6 +236,7 @@ docs/
 SKILL.md                      rules for coding agents that set up or read releases
 AGENTS.md, CLAUDE.md          links to this README, for coding agents
 .canon/                       cadence's rules, checked by canon
+.canon-shared/                the canon rules shared word for word with the sibling projects
 .hooks/                       the maintainer's Git hooks
 .parity/                      which files cadence keeps in step with its sibling projects
 countersign.toml              the checks and hooks only the maintainer may approve changes to

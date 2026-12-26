@@ -1,4 +1,4 @@
-# cadence reference
+# Cadence reference
 
 [Back to the README](../README.md)
 
