@@ -22,7 +22,7 @@ work=$(mktemp -d)
 trap 'git worktree remove --force "$work/src" 2>/dev/null; rm -rf "$work"' EXIT
 tag=$(git describe --tags --abbrev=0)
 git worktree add -q --detach "$work/src" "$tag"
-(cd "$work/src" && go build -o "$work/cadence" .)
+go build -C "$work/src" -o "$work/cadence" .
 go build -o "$work/bench" ./bench
 git init -q "$work/repository"
 awk 'BEGIN {

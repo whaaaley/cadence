@@ -29,13 +29,13 @@ repository() {
   rm -rf repository
   git init -q repository
   for subject; do
-    case $subject in v*) git -C repository tag "$subject" ;; *) git -C repository commit -q --allow-empty -m "$subject" ;; esac
+    if [[ $subject = v* ]]; then git -C repository tag "$subject"; else git -C repository commit -q --allow-empty -m "$subject"; fi
   done
 }
 
 # Prints what the command after the folder $1 prints there, or - when it fails.
 version() {
-  (cd "$1" && "${@:2}" 2>/dev/null) || echo -
+  env -C "$1" "${@:2}" 2>/dev/null || echo -
 }
 
 # Expects the versions $2, $3 and $4 from cadence, svu and git-cliff in the folder $1, where - is a refusal.

@@ -205,7 +205,7 @@ The chart counts the Go code of cadence and svu and the Rust code of git-cliff, 
 
 ## Compared with other tools
 
-[svu](https://github.com/caarlos0/svu) and [git-cliff](https://git-cliff.org/) also pick the next version from Conventional Commits.
+[Svu](https://github.com/caarlos0/svu) and [git-cliff](https://git-cliff.org/) also pick the next version from Conventional Commits.
 The table compares `cadence next` with `svu next` and `git-cliff --bumped-version` at their defaults, and `scripts/compared` tries its rows on all three tools:
 
 | Since the last release | Cadence | svu | git-cliff |
