@@ -1,17 +1,12 @@
 package release
 
 import (
-	"bytes"
 	"errors"
 	"fmt"
 	"maps"
-	"os/exec"
-	"regexp"
-	"slices"
 	"strings"
 
 	"github.com/whaaaley/cadence/src/version"
-	"github.com/whaaaley/motto/commit"
 )
 
 // Release is what the commit checked out here is, or would be, released as.
@@ -22,16 +17,6 @@ type Release struct {
 	tagged  bool   // this commit already carries its tag
 	commits string // the range it holds
 	stable  bool
-}
-
-func run(stdin, name string, args ...string) (string, error) {
-	command := exec.Command(name, args...)
-	var stdout, stderr bytes.Buffer
-	command.Stdin, command.Stdout, command.Stderr = strings.NewReader(stdin), &stdout, &stderr
-	if err := command.Run(); err != nil {
-		return "", fmt.Errorf("%s %s: %w: %s", name, args[0], err, strings.TrimSpace(stderr.String()))
-	}
-	return strings.TrimSuffix(stdout.String(), "\n"), nil
 }
 
 func git(args ...string) (string, error) { return run("", "git", args...) }
@@ -54,10 +39,8 @@ func Next(stable bool) (Release, error) {
 		return Release{}, err
 	}
 	newest, at := local.newest()
-	for v, id := range local {
-		if id == head && v != newest {
-			return Release{}, fmt.Errorf("%s already is a release of this commit, and %s is newer", v, newest)
-		}
+	if err := local.refuseOlder(head); err != nil {
+		return Release{}, err
 	}
 	if at == head {
 		return Release{Version: newest, Head: head, tags: local, tagged: true, stable: stable}, installable(newest, head)
@@ -65,44 +48,22 @@ func Next(stable bool) (Release, error) {
 	return count(local, head, stable)
 }
 
-// tags holds the commit of every release tag.
-type tags map[version.Version]string
-
-// readTags reads lines of an id and a ref, where an annotated tag has a second line, ending in ^{}, with the commit it points at.
+// readTags reads the release tags that a Git command lists.
 func readTags(args ...string) (tags, error) {
 	list, err := git(args...)
 	if err != nil {
 		return nil, err
 	}
-	found := tags{}
-	for line := range strings.SplitSeq(list, "\n") {
-		id, ref, _ := strings.Cut(line, "\trefs/tags/")
-		v, release, err := version.Parse(strings.TrimSuffix(ref, "^{}"))
-		if err != nil {
-			return nil, err
-		}
-		if release && id != "" {
-			found[v] = id
-		}
-	}
-	return found, nil
-}
-
-// newest gives no commit when there is no release.
-func (t tags) newest() (version.Version, string) {
-	if len(t) == 0 {
-		return version.Version{}, ""
-	}
-	v := slices.MaxFunc(slices.Collect(maps.Keys(t)), version.Compare)
-	return v, t[v]
+	return tagsOf(list)
 }
 
 // count numbers head from every commit since the newest of the releases given.
 func count(releases tags, head string, stable bool) (Release, error) {
-	r := Release{Version: version.Version{Minor: 1}, Head: head, tags: releases, commits: head, stable: stable}
+	r := Release{Head: head, tags: releases, commits: head, stable: stable}
+	var messages []string
 	if newest, from := releases.newest(); from != "" {
 		if _, err := git("merge-base", "--is-ancestor", from, head); err != nil {
-			if exit := new(exec.ExitError); errors.As(err, &exit) && exit.ExitCode() == 1 {
+			if endedWith(err, 1) {
 				return Release{}, fmt.Errorf("%s, the newest release, is not in this commit's history", newest)
 			}
 			return Release{}, err
@@ -113,32 +74,14 @@ func count(releases tags, head string, stable bool) (Release, error) {
 		if err != nil {
 			return Release{}, err
 		}
-		r.Version = newest.Next(bump(strings.Split(log, "\x00")))
+		messages = strings.Split(log, "\x00")
 	}
-	if stable && r.Version.Major == 0 {
-		r.Version = version.Version{Major: 1}
-	}
-	if _, _, err := version.Parse(r.Version.String()); err != nil {
+	var err error
+	if r.Version, err = releases.next(messages, stable); err != nil {
 		return Release{}, err
 	}
 	return r, installable(r.Version, head)
 }
-
-func bump(messages []string) version.Bump {
-	most := version.Patch
-	for _, message := range messages {
-		switch c, err := commit.Parse(message); {
-		case err != nil:
-		case c.Breaking:
-			return version.Major
-		case c.Is("feat"):
-			most = version.Minor
-		}
-	}
-	return most
-}
-
-var module = regexp.MustCompile(`(?m)^module\s+"?([^\s"]+)`)
 
 // installable refuses a major version nobody could install, since Go finds version 2 and later only under a module path that ends in that number.
 func installable(v version.Version, head string) error {
@@ -153,23 +96,14 @@ func installable(v version.Version, head string) error {
 	if err != nil {
 		return err
 	}
-	if m, suffix := module.FindStringSubmatch(text), fmt.Sprintf("/v%d", v.Major); m == nil || !strings.HasSuffix(m[1], suffix) {
-		return fmt.Errorf("%s needs the module path in go.mod, and every import of it, to end in %s", v, suffix)
-	}
-	return nil
+	return fitsModule(v, text)
 }
 
 // published reports whether the tag has a release on GitHub, and refuses one that is not out yet.
 func published(v version.Version) (bool, error) {
 	tag := v.String()
 	state, err := run("", "gh", "release", "view", tag, "--json", "isDraft,isPrerelease", "--jq", ".isDraft or .isPrerelease")
-	switch {
-	case err != nil && strings.Contains(err.Error(), "release not found"):
-		return false, nil
-	case err == nil && state != "false":
-		return false, fmt.Errorf("%s is a draft or a prerelease on GitHub", tag)
-	}
-	return err == nil, err
+	return isOut(tag, state, err)
 }
 
 // Publish releases r on GitHub, or finishes a release whose tag an earlier run made.

@@ -32,7 +32,7 @@ A package mirror keeps every version it has seen, so a tag that moved would leav
 
 [[rule]]
 title = "Only src/cli prints and picks exit codes"
-paths = ["src/release/release.go", "src/version/version.go"]
+paths = ["src/release/*.go", "src/version/version.go"]
 claims = [
   { op = "not contains", value = "os.Stderr" },
   { op = "not contains", value = "os.Exit" },
@@ -57,15 +57,4 @@ why = """
 Go's tools and reviewers treat a file whose header says Code generated ... DO NOT EDIT. as written by a program, and leave its edits to the next regeneration.
 cadence keeps no such file: what tools write for it, such as go.sum and results-size.svg, carries no marker and is checked by its own scripts, and every other file is edited by hand.
 A generator added later writes into a folder of its own, named in this rule, so a marked file never sits beside handwritten ones.
-"""
-
-# The file that still mixes edges with logic
-
-[[skip]]
-rule = "Only an edge file reaches outside the program"
-paths = [
-  "src/release/release.go",
-]
-why = """
-It still reaches outside next to the logic that decides, until it is split.
 """
