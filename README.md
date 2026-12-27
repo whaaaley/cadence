@@ -46,6 +46,7 @@ Add a `release` job beside the job that runs your checks, here named `check`, ch
 
 ```yaml
 release:
+  if: github.ref == 'refs/heads/main'
   needs: check
   concurrency:
     group: release
@@ -62,8 +63,11 @@ release:
         go-version: stable
     - env:
         GH_TOKEN: ${{ github.token }}
-      run: go run github.com/whaaaley/cadence@v0.2.26 release
+      run: go run github.com/whaaaley/cadence@v0.2.36 release
 ```
+
+Keep the `if:` line, with your main branch in it, when the workflow can also be started by hand.
+Without it, a run on another branch can release a commit that main doesn't hold, and cadence then refuses to release from main until main holds that commit too.
 
 Keep `cancel-in-progress: false`, since a run cut short between the tag and the release leaves a tag with no release.
 GitHub keeps one run waiting and replaces it when a newer push lands, whose release then holds the commits of both.
