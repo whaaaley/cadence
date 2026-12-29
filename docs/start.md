@@ -16,7 +16,7 @@ cadence next
 v0.1.0
 ```
 
-A project's first release is always `v0.1.0`. Mark it as released, and add a fix:
+A project's first release is `v0.1.0`, unless you [start at v1.0.0](release-on-github.md#go-to-v100). Mark it as released, and add a fix:
 
 ```sh
 git tag v0.1.0

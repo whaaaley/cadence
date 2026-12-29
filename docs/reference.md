@@ -40,6 +40,8 @@ The first row that fits any commit since the newest release decides:
 | `feat` | minor | minor |
 | anything else, a merge too | patch | patch |
 
+With no release yet, it is v0.1.0, or v1.0.0 with `--stable`.
+
 A breaking change has a `!` before the colon, or a `BREAKING CHANGE` footer. [Motto's reference](https://github.com/whaaaley/motto/blob/main/docs/reference.md#breaking-changes) says when a footer counts.
 
 Use `feat` when you deprecate something. Semantic Versioning asks for a minor release there.

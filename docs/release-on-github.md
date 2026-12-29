@@ -49,7 +49,7 @@ Before v1.0.0, a breaking change raises only the middle number. Once your users 
       run: go run github.com/whaaaley/cadence@v0.2.36 release --stable
 ```
 
-The next release is v1.0.0. After that the flag changes nothing, so it can stay.
+The next release is v1.0.0, also when it is the first. After that the flag changes nothing, so it can stay.
 
 ## Add files to the release
 
