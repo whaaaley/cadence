@@ -74,6 +74,8 @@ GitHub keeps one run waiting and replaces it when a newer push lands, whose rele
 
 Cadence runs `git`, and `cadence release` runs [gh](https://cli.github.com/), which GitHub's runners come with.
 
+[Start here](docs/start.md) goes on from there, and leads to everything else cadence can do.
+
 ## Background
 
 A version picked by hand gets forgotten or picked wrong.
@@ -174,7 +176,7 @@ A job that adds files to the release should likewise skip the files already ther
 
 Cadence exits 2 and says why whenever it cannot number or publish a release safely, such as from a shallow clone or a commit outside the newest release's history.
 It refuses before it creates anything, except when writing the notes or creating the release fails after the tag is pushed, which leaves the tag for a rerun to finish.
-[docs/reference.md](docs/reference.md#exit-codes-and-refusals) lists every case, with those of `cadence release`.
+[Fix a refused release](docs/fix-a-refused-release.md) says what to do about each message, and [the reference](docs/reference.md#exit-codes-and-refusals) lists every case.
 
 ## Performance
 
@@ -231,33 +233,36 @@ Choose svu when another tool publishes the release, and git-cliff when the proje
 ## Project structure
 
 ```
-main.go             entry point
+main.go                     entry point
 src/
-  cli/              the command, its usage page and its exit codes
-  release/          reads the history, picks the version and publishes it
-  version/          reads, orders and raises version numbers
-bench/              the program scripts/bench times the three tools with
+  cli/                      the command, its usage page and its exit codes
+  release/                  reads the history, picks the version and publishes it
+  version/                  reads, orders and raises version numbers
+bench/                      the program scripts/bench times the three tools with
 docs/
-  reference.md      every exit code and refusal
-SKILL.md            rules for coding agents that set up or read releases
-AGENTS.md           links to this README, for coding agents
-CLAUDE.md           links to this README, for Claude Code
-.canon/             cadence's rules, checked by canon
-.canon-shared/      the canon rules shared word for word with the sibling projects
-.hooks/             the maintainer's Git hooks
-.parity/            which files cadence keeps in step with its sibling projects
-countersign.toml    the checks and hooks only the maintainer may approve changes to
-.gitattributes      checks every text file out with LF line endings, on every platform
-results.json        benchmark measurements
-results-time.svg    the time chart above, drawn from results.json
-results-memory.svg  the memory chart above, drawn from results.json
-results-size.svg    the lines-of-code chart above
+  start.md                  a first version number
+  release-on-github.md      the job to copy, and v1.0.0
+  fix-a-refused-release.md  what to do about each message
+  reference.md              commands, how the number is picked, and refusals
+SKILL.md                    rules for coding agents that set up or read releases
+AGENTS.md                   links to this README, for coding agents
+CLAUDE.md                   links to this README, for Claude Code
+.canon/                     cadence's rules, checked by canon
+.canon-shared/              the canon rules shared word for word with the sibling projects
+.hooks/                     the maintainer's Git hooks
+.parity/                    which files cadence keeps in step with its sibling projects
+countersign.toml            the checks and hooks only the maintainer may approve changes to
+.gitattributes              checks every text file out with LF line endings, on every platform
+results.json                benchmark measurements
+results-time.svg            the time chart above, drawn from results.json
+results-memory.svg          the memory chart above, drawn from results.json
+results-size.svg            the lines-of-code chart above
 scripts/
-  check             runs the lint, test and rule checks
-  bench             times cadence against svu and git-cliff
-  compared          tries each row of the comparison table
-  loc.sh            draws results-size.svg
-.github/workflows/  check.yaml runs the checks, and release.yaml releases main once they pass
+  check                     runs the lint, test and rule checks
+  bench                     times cadence against svu and git-cliff
+  compared                  tries each row of the comparison table
+  loc.sh                    draws results-size.svg
+.github/workflows/          check.yaml runs the checks, and release.yaml releases main after
 ```
 
 ## Testing instructions

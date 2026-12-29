@@ -1,29 +1,84 @@
-# Cadence reference
+# Reference
 
-[Back to the README](../README.md)
+[Start here](start.md)
 
-This page lists every case in which cadence refuses.
+Look things up here. To learn how to do something, see the pages listed in [Start here](start.md#what-next).
+
+- [Commands](#commands)
+- [Which version comes next](#which-version-comes-next)
+- [Which tags count](#which-tags-count)
+- [What a release holds](#what-a-release-holds)
+- [Exit codes and refusals](#exit-codes-and-refusals)
+
+## Commands
+
+| Command | Does |
+| --- | --- |
+| `cadence next` | prints the version this commit would release |
+| `cadence release` | releases this commit on GitHub, and prints its version |
+| `cadence --version` | prints cadence's own version |
+| `cadence help` | prints the help page |
+
+`next` and `release` take `--stable`, which makes the next release of a 0.x project v1.0.0.
+
+On a commit that is released already, both print its version, and `release` makes nothing new.
+
+`cadence release` reads these:
+
+| Variable | Holds |
+| --- | --- |
+| `GITHUB_ACTIONS`, `GITHUB_SHA` | set by GitHub Actions; only that commit is released |
+| `GH_TOKEN` | what [gh](https://cli.github.com/) signs in to GitHub with |
+
+## Which version comes next
+
+The first row that fits any commit since the newest release decides:
+
+| Commit | Before v1.0.0 | From v1.0.0 on |
+| --- | --- | --- |
+| breaking change | minor | major |
+| `feat` | minor | minor |
+| anything else, a merge too | patch | patch |
+
+A breaking change has a `!` before the colon, or a `BREAKING CHANGE` footer. [Motto's reference](https://github.com/whaaaley/motto/blob/main/docs/reference.md#breaking-changes) says when a footer counts.
+
+Use `feat` when you deprecate something. Semantic Versioning asks for a minor release there.
+
+## Which tags count
+
+Only tags like `v1.5.0` are releases. The highest one is the newest. Any other tag, such as `v1.5.0-beta`, is ignored.
+
+## What a release holds
+
+- The tag, on the commit the checks ran on.
+- The title, `Release v1.5.0`.
+- The notes: a list of the commits since the release before.
+
+GitHub refuses a tag that exists, so two runs at the same moment can't release one version twice.
 
 ## Exit codes and refusals
 
-Cadence exits 2 and says why when:
+| Exit code | Means |
+| --- | --- |
+| 0 | the version was printed, and released by `release` |
+| 2 | cadence refused or failed, and says why |
 
-- the clone is shallow, so it may lack the newest release;
-- the newest release is not in this commit's history, so the commit is older or on another branch;
-- this commit has the tag of a release older than the newest, since one commit gets one version;
-- a number in a release's tag, or in the next one, has more than nine digits;
-- the version would be v2.0.0 or later, the commit has a top-level `go.mod`, and its module path does not end in that major version, without which Go could not install it; a project with no `go.mod` is never refused for this;
-- the arguments are wrong, or `git` fails.
+Both commands refuse when:
+
+- the clone is shallow
+- the newest release isn't in this commit's history
+- this commit has the tag of an older release
+- a version number has more than nine digits
+- the version is v2.0.0 or later, and the module path in `go.mod` doesn't end in its major number
+- the arguments are wrong, or `git` fails
 
 `cadence release` also refuses when:
 
-- it runs outside GitHub Actions, or `GITHUB_SHA` is not the commit checked out;
-- the release tags on GitHub and in the clone differ, in version or in commit;
-- this commit's release on GitHub, or the one it counts from, is a draft or a prerelease;
-- the newest tag on an earlier commit has no release, so that commit's own run has to finish it first;
-- this commit's tag has no release, and its commits give another version;
-- GitHub refuses the tag or the release.
+- it runs outside GitHub Actions, or on another commit than `GITHUB_SHA`
+- the release tags here and on GitHub differ
+- this commit's release, or the one before, is a draft or a prerelease
+- the release before has a tag and no release
+- this commit's tag has no release, and its commits give another version
+- GitHub refuses the tag or the release
 
-Cadence refuses before it creates anything, with one exception.
-`cadence release` pushes the tag first, so when `git log` fails writing the notes, or GitHub refuses the release, the tag stays.
-Running the workflow again on that commit finds the tag with no release and, as long as its commits give the same version, creates the release.
+Only that last one can leave something behind: the tag, when making the notes or the release fails after it. [Fix a refused release](fix-a-refused-release.md) says what to do about each.
