@@ -5,7 +5,7 @@ svu=$(realpath "$1")
 cliff=$(realpath "$2")
 cd "$(dirname "$0")/.."
 
-# Tries each row of the README's Compared with other tools table on this checkout's cadence and the svu and git-cliff programs given.
+# Tries each row of the README's Compared with others table on this checkout's cadence and the svu and git-cliff programs given.
 # It prints each version that differs from the table's, and exits 1 when there is one.
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
