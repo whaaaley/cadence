@@ -196,6 +196,7 @@ It refuses to start while the one-minute load is above 1.5, unless `BENCH_ANY_LO
 Each tool names the next version of one repository, 100 times in turn, after three rounds that are not counted, and must print v0.2.0 every time.
 The repository holds 1,000 commits, with its last release on the 900th.
 The median is 8.6 ms for cadence, 7.6 ms for svu and 128 ms for git-cliff.
+Time and memory were measured on December 22, 2026, with cadence v0.2.11.
 
 ### Memory
 
