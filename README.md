@@ -42,7 +42,7 @@ In a repository with no release yet it prints `v0.1.0`.
 ### Release from GitHub Actions
 
 Cadence releases a project in any language, and the job sets up Go only to run cadence itself.
-Add a `release` job beside the job that runs your checks, here named `check`, check out the whole history, set up Go, and run the version you want, as here:
+Add a `release` job beside the job that runs your checks, here named `check`, check out the whole history, set up Go, and run the version of cadence you want in the last step, as in this example:
 
 ```yaml
 release:
@@ -70,7 +70,7 @@ Keep the `if:` line, with your main branch in it, when the workflow can also be 
 Without it, a run on another branch can release a commit that main doesn't hold, and cadence then refuses to release from main until main holds that commit too.
 
 Keep `cancel-in-progress: false`, since a run cut short between the tag and the release leaves a tag with no release.
-GitHub keeps one run waiting and replaces it when a newer push lands, whose release then holds the commits of both.
+GitHub keeps one run waiting and replaces it when a newer push lands, whose release then holds all the commits that had been waiting until then.
 
 Cadence runs `git`, and `cadence release` runs [gh](https://cli.github.com/), which GitHub's runners come with.
 
@@ -81,7 +81,7 @@ A version kept in a file has to be edited in the commit it describes.
 The commits already say what changed, so cadence reads the number from them.
 
 A release can't be taken back, since package mirrors keep every version they have seen.
-Cadence therefore refuses to publish whenever the history in front of it might be hiding a newer release, and it never moves or reuses a tag.
+So cadence refuses to publish whenever the history might hide a newer release, and never moves or reuses a tag.
 
 Cadence reads commits with the parser of [motto](https://github.com/whaaaley/motto), which checks each commit as it is written, so the two never disagree on what a commit says.
 
@@ -143,11 +143,12 @@ EXIT STATUS
 The newest release is the highest tag of the form `vX.Y.Z`; any other tag, such as a prerelease's, is ignored.
 Cadence reads every commit after it:
 
-| The commits hold | Before 1.0.0 | From 1.0.0 on |
-|---|---|---|
-| a breaking change | minor | major |
-| a `feat` | minor | minor |
-| anything else | patch | patch |
+```
+The commits hold   Before 1.0.0  From 1.0.0 on
+a breaking change  minor         major
+a feat             minor         minor
+anything else      patch         patch
+```
 
 The first row that applies decides, however many commits there are.
 A breaking change is a `!` before the colon or a `BREAKING CHANGE` footer.
@@ -162,7 +163,7 @@ It changes nothing from then on, so it can stay in the workflow.
 
 `cadence release` creates the tag through GitHub's API, on the commit the checks ran on.
 It then creates the release, whose notes list the commits it holds.
-GitHub refuses to create a tag that exists, so two runs at once can't publish one version twice.
+GitHub refuses to create a tag that exists, so two runs that start at the same moment can't publish one version twice.
 
 Running it again on a released commit publishes nothing and prints the same version.
 An earlier run may have made the tag and stopped before the release.
@@ -173,7 +174,7 @@ A job that adds files to the release should likewise skip the files already ther
 
 Cadence exits 2 and says why whenever it cannot number or publish a release safely, such as from a shallow clone or a commit outside the newest release's history.
 It refuses before it creates anything, except when writing the notes or creating the release fails after the tag is pushed, which leaves the tag for a rerun to finish.
-[docs/reference.md](docs/reference.md#exit-codes-and-refusals) lists every case.
+[docs/reference.md](docs/reference.md#exit-codes-and-refusals) lists every case, with those of `cadence release`.
 
 ## Performance
 
@@ -210,18 +211,19 @@ The chart counts the Go code of cadence and svu and the Rust code of git-cliff, 
 ## Compared with other tools
 
 [Svu](https://github.com/caarlos0/svu) and [git-cliff](https://git-cliff.org/) also pick the next version from Conventional Commits.
-The table compares `cadence next` with `svu next` and `git-cliff --bumped-version` at their defaults, and `scripts/compared` tries its rows on all three tools:
+The table compares `cadence next` with `svu next` and `git-cliff --bumped-version` at their defaults, and `scripts/compared` tries its rows:
 
-| Since the last release | Cadence | svu | git-cliff |
-|---|---|---|---|
-| Only a fix | patch | patch | patch |
-| Only documentation | patch | no new version | patch |
-| A feature | minor | minor | minor |
-| A breaking change before 1.0.0 | minor | major, or minor with `--v0` | major |
-| A breaking change from 1.0.0 on | major | major | major |
-| No release yet | v0.1.0 | v0.1.0 | 0.1.0 |
-| A shallow clone without the tags | refused | v0.0.1 | 0.1.0 |
-| The newest tag is on another branch | refused | the patch after that tag | the patch after the newest tag on this branch |
+```
+Since the last release            Cadence  svu                     git-cliff
+Only a fix                        patch    patch                   patch
+Only documentation                patch    no new version          patch
+A feature                         minor    minor                   minor
+A breaking change before 1.0.0    minor    major, minor with --v0  major
+A breaking change from 1.0.0 on   major    major                   major
+No release yet                    v0.1.0   v0.1.0                  0.1.0
+A shallow clone with no tags      refused  v0.0.1                  0.1.0
+The newest tag on another branch  refused  a patch after that tag  a patch after this branch's
+```
 
 Cadence also publishes the release on GitHub, with `cadence release`.
 Choose svu when another tool publishes the release, and git-cliff when the project keeps a changelog file.
@@ -229,46 +231,54 @@ Choose svu when another tool publishes the release, and git-cliff when the proje
 ## Project structure
 
 ```
-main.go                       entry point
+main.go             entry point
 src/
-  cli/                        the command, its usage page and its exit codes
-  release/                    reads the history, picks the version and publishes it
-  version/                    reads, orders and raises version numbers
-bench/                        the program scripts/bench times the three tools with
+  cli/              the command, its usage page and its exit codes
+  release/          reads the history, picks the version and publishes it
+  version/          reads, orders and raises version numbers
+bench/              the program scripts/bench times the three tools with
 docs/
-  reference.md                every exit code and refusal
-SKILL.md                      rules for coding agents that set up or read releases
-AGENTS.md, CLAUDE.md          links to this README, for coding agents
-.canon/                       cadence's rules, checked by canon
-.canon-shared/                the canon rules shared word for word with the sibling projects
-.hooks/                       the maintainer's Git hooks
-.parity/                      which files cadence keeps in step with its sibling projects
-countersign.toml              the checks and hooks only the maintainer may approve changes to
-.gitattributes                checks every text file out with LF line endings, on every platform
-results.json                  benchmark measurements
-results-time.svg              the time chart above, drawn from results.json
-results-memory.svg            the memory chart above, drawn from results.json
-results-size.svg              the lines-of-code chart above
+  reference.md      every exit code and refusal
+SKILL.md            rules for coding agents that set up or read releases
+AGENTS.md           links to this README, for coding agents
+CLAUDE.md           links to this README, for Claude Code
+.canon/             cadence's rules, checked by canon
+.canon-shared/      the canon rules shared word for word with the sibling projects
+.hooks/             the maintainer's Git hooks
+.parity/            which files cadence keeps in step with its sibling projects
+countersign.toml    the checks and hooks only the maintainer may approve changes to
+.gitattributes      checks every text file out with LF line endings, on every platform
+results.json        benchmark measurements
+results-time.svg    the time chart above, drawn from results.json
+results-memory.svg  the memory chart above, drawn from results.json
+results-size.svg    the lines-of-code chart above
 scripts/
-  check                       runs the lint, test and rule checks
-  bench                       times cadence against svu and git-cliff
-  compared                    tries each row of the comparison table
-  loc.sh                      draws results-size.svg
-.github/workflows/            check.yaml runs the checks, and release.yaml releases main once they pass
+  check             runs the lint, test and rule checks
+  bench             times cadence against svu and git-cliff
+  compared          tries each row of the comparison table
+  loc.sh            draws results-size.svg
+.github/workflows/  check.yaml runs the checks, and release.yaml releases main once they pass
 ```
 
 ## Testing instructions
 
 Run each check from the repository's root:
 
-- `scripts/check lint` checks formatting with `gofmt`, runs `go vet ./...` for Linux, macOS and Windows, and fails when `results-size.svg` shows a different line count from the tracked files.
-- `scripts/check test` runs `go test ./...`, which builds real repositories in temporary folders and stands a script in for `gh`, so no test reaches GitHub.
-- `scripts/check decisions` runs [canon](https://github.com/whaaaley/canon) on the rules in `.canon/`.
-- `scripts/check github` checks the GitHub page with `gh`: a description of 115 to 140 characters, a website, at least five topics including `go`, and the README's badge block.
+```sh
+scripts/check lint       # gofmt, go vet for Linux, macOS and Windows, and the size chart
+scripts/check test       # go test ./..., on real repositories in temporary folders
+scripts/check decisions  # canon's rules in .canon/
+scripts/check github     # the page on GitHub, with gh
+```
+
+When `lint` names `results-size.svg`, the chart shows another line count than the files have: `scripts/loc.sh` draws it again.
+In the tests a script stands in for `gh`, so none reaches GitHub.
+[Canon](https://github.com/whaaaley/canon) is a separate tool, and has to be installed.
+A GitHub page passes with a description of 115 to 140 characters, a website, at least five topics including `go`, and the README's badge block.
 
 ## Releases
 
-Each push to `main` runs `.github/workflows/release.yaml`, which releases cadence with its own source once the checks pass.
+Each push to `main` runs `.github/workflows/release.yaml`, which lets cadence release itself.
 
 ## Code style
 
@@ -278,7 +288,7 @@ Cadence is Go with one dependency, motto's parser, and its code is kept to `gofm
 
 These were left out on purpose:
 
-- **Changelog files.** The release notes list the commits, and a file would need a commit of its own for each release.
+- **Changelog files.** The release notes list the commits, and a file would need its own commit each time.
 - **Prereleases, and several versions in one repository.** Nothing cadence is built for needs them.
 - **A config file.** The commits decide the number, and `--stable` is the one choice left.
 
@@ -286,7 +296,7 @@ These were left out on purpose:
 
 **`this clone is shallow`.** `actions/checkout` fetches one commit by default; set `fetch-depth: 0`.
 
-**`v1.5.0, the newest release, is not in this commit's history`.** A newer commit was released before this run got to it, or the release was made from another branch. Run the workflow on the newest commit of the main branch.
+**`v1.5.0, the newest release, is not in this commit's history`.** A newer commit was released before this run got to it, or the release was made from another branch. Run the workflow on main's newest commit.
 
 **`the release tags here are not origin's`.** Another run released something after this clone was made, or the clone lacks a tag. Run the workflow again on the newest commit.
 
