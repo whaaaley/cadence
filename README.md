@@ -208,7 +208,7 @@ Memory is the peak of the largest process in one run, any `git` it starts includ
 
 <img src="assets/results-size.svg" width="100%" alt="Lines of code of cadence, svu and git-cliff">
 
-The chart counts the Go code of cadence and svu and the Rust code of git-cliff, program and tests apart, without blanks, comments or generated code.
+The chart counts the Go code of cadence and svu and the Rust code of git-cliff, without tests, blanks, comments or generated code.
 `scripts/loc.sh` draws it again from the tracked files.
 
 ## Compared with others
