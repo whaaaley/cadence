@@ -2,7 +2,6 @@ package release
 
 import (
 	"errors"
-	"fmt"
 	"maps"
 	"strings"
 	"testing"
@@ -96,27 +95,11 @@ func TestIsOut(t *testing.T) {
 	}
 }
 
-type ended int
-
-func (e ended) Error() string { return "ended" }
-func (e ended) ExitCode() int { return int(e) }
-
-func TestEndedWith(t *testing.T) {
-	for _, c := range []struct {
-		err  error
-		want bool
-	}{{fmt.Errorf("git: %w", ended(1)), true}, {fmt.Errorf("git: %w", ended(128)), false}, {errors.New("git isn't here"), false}} {
-		if got := endedWith(c.err, 1); got != c.want {
-			t.Errorf("%v: got %v", c.err, got)
-		}
-	}
-}
-
 func TestRunNamesWhatFailed(t *testing.T) {
-	if _, err := run("", "git", "no-such-command"); err == nil || !strings.HasPrefix(err.Error(), "git no-such-command: exit status 1: ") || !endedWith(err, 1) {
+	if _, err := run("", "git", "no-such-command"); err == nil || !strings.HasPrefix(err.Error(), "git no-such-command: exit status 1: ") {
 		t.Errorf("got %v", err)
 	}
-	if _, err := run("", "no-such-program", "x"); err == nil || endedWith(err, 1) {
+	if _, err := run("", "no-such-program", "x"); err == nil {
 		t.Errorf("a program that isn't here gave %v", err)
 	}
 }

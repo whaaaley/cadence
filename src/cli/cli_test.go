@@ -119,6 +119,20 @@ func TestNextNumbersFromTheCommits(t *testing.T) {
 	}
 }
 
+func TestNextCountsFromAReleaseThatWasMergedIn(t *testing.T) {
+	project(t)
+	main := git(t, "branch", "--show-current")
+	git(t, "checkout", "-q", "-b", "side")
+	add(t, "feat!: released on its branch")
+	git(t, "tag", "v0.2.0")
+	git(t, "checkout", "-q", main)
+	add(t, "fix: beside it")
+	git(t, "merge", "-q", "--no-ff", "-m", "Merge branch 'side'", "side")
+	if got, _ := cadence(t, 0, "next"); got != "v0.2.1\n" {
+		t.Fatalf("got %q", got)
+	}
+}
+
 func TestStableMakesTheFirstMajorRelease(t *testing.T) {
 	project(t)
 	if got, _ := cadence(t, 0, "next", "--stable"); got != "v1.0.0\n" {
@@ -165,7 +179,7 @@ func TestNextRefuses(t *testing.T) {
 	clone := filepath.Join(t.TempDir(), "clone")
 	git(t, "clone", "-q", "--depth", "1", "file://"+from, clone)
 	t.Chdir(clone)
-	refuses(t, "this clone is shallow", "next")
+	refuses(t, "this clone is shallow, so it may lack the newest release: set fetch-depth: 0 for actions/checkout, or run git fetch --unshallow\n", "next")
 	t.Chdir(from)
 	git(t, "tag", "v1.5.0")
 	git(t, "checkout", "-q", "HEAD^")

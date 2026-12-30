@@ -1,7 +1,6 @@
 package release
 
 import (
-	"errors"
 	"fmt"
 	"maps"
 	"regexp"
@@ -99,10 +98,4 @@ func isOut(tag, state string, err error) (bool, error) {
 		return false, fmt.Errorf("%s is a draft or a prerelease on GitHub", tag)
 	}
 	return err == nil, err
-}
-
-// endedWith reports whether a command ran and ended with this code.
-func endedWith(err error, code int) bool {
-	var exit interface{ ExitCode() int }
-	return errors.As(err, &exit) && exit.ExitCode() == code
 }

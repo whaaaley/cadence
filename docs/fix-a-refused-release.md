@@ -5,7 +5,7 @@
 Cadence stops when a release could get the wrong number. It says why, and what to do:
 
 ```
-cadence: this clone is shallow, so it may lack the newest release
+cadence: this clone is shallow, so it may lack the newest release: set fetch-depth: 0 for actions/checkout, or run git fetch --unshallow
 next: fix what the line above names, then run cadence again
 ```
 

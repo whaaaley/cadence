@@ -1,6 +1,7 @@
 package release
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
 	"maps"
@@ -23,20 +24,22 @@ func git(args ...string) (string, error) { return run("", "git", args...) }
 
 // Next numbers the commit checked out here from every commit since the newest release, and refuses a history that may hide one.
 func Next(stable bool) (Release, error) {
-	shallow, err := git("rev-parse", "--is-shallow-repository")
-	if err != nil {
+	// Starting Git is what takes cadence's time, so the tags are read beside the commit.
+	var local tags
+	var tagsErr error
+	read := make(chan struct{})
+	go func() {
+		defer close(read)
+		local, tagsErr = readTags("for-each-ref", "--format=%(objectname)%09%(refname)%0a%(*objectname)%09%(refname)^{}", "refs/tags/v*")
+	}()
+	clone, err := git("rev-parse", "--is-shallow-repository", "--verify", "HEAD^{commit}")
+	<-read
+	if err := cmp.Or(err, tagsErr); err != nil {
 		return Release{}, err
 	}
+	shallow, head, _ := strings.Cut(clone, "\n")
 	if shallow != "false" {
-		return Release{}, errors.New("this clone is shallow, so it may lack the newest release")
-	}
-	head, err := git("rev-parse", "--verify", "HEAD^{commit}")
-	if err != nil {
-		return Release{}, err
-	}
-	local, err := readTags("for-each-ref", "--format=%(objectname)%09%(refname)%0a%(*objectname)%09%(refname)^{}", "refs/tags/v*")
-	if err != nil {
-		return Release{}, err
+		return Release{}, errors.New("this clone is shallow, so it may lack the newest release: set fetch-depth: 0 for actions/checkout, or run git fetch --unshallow")
 	}
 	newest, at := local.newest()
 	if err := local.refuseOlder(head); err != nil {
@@ -62,19 +65,22 @@ func count(releases tags, head string, stable bool) (Release, error) {
 	r := Release{Head: head, tags: releases, commits: head, stable: stable}
 	var messages []string
 	if newest, from := releases.newest(); from != "" {
-		if _, err := git("merge-base", "--is-ancestor", from, head); err != nil {
-			if endedWith(err, 1) {
-				return Release{}, fmt.Errorf("%s, the newest release, is not in this commit's history", newest)
-			}
-			return Release{}, err
-		}
 		r.commits = from + ".." + head
-		// NUL is the one byte no message can hold.
-		log, err := git("log", "--no-show-signature", "--encoding=UTF-8", "-z", "--format=%B", r.commits)
+		// NUL is the one byte no message can hold. The release is in this history when it is one of the commits, marked -, that the range starts from.
+		log, err := git("log", "--no-show-signature", "--encoding=UTF-8", "-z", "--boundary", "--format=%m%H%B", r.commits)
 		if err != nil {
 			return Release{}, err
 		}
-		messages = strings.Split(log, "\x00")
+		counted := false
+		for entry := range strings.SplitSeq(strings.TrimSuffix(log, "\x00"), "\x00") {
+			if message, after := strings.CutPrefix(entry, ">"); after {
+				messages = append(messages, message[len(head):])
+			}
+			counted = counted || strings.HasPrefix(entry, "-"+from)
+		}
+		if !counted {
+			return Release{}, fmt.Errorf("%s, the newest release, is not in this commit's history", newest)
+		}
 	}
 	var err error
 	if r.Version, err = releases.next(messages, stable); err != nil {
