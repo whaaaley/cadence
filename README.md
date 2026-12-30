@@ -302,15 +302,43 @@ These were left out on purpose:
 
 ## Common issues
 
-**`this clone is shallow`.** `actions/checkout` fetches one commit by default; set `fetch-depth: 0`.
+### A newer release exists
 
-**`v1.5.0, the newest release, is not in this commit's history`.** A newer commit was released before this run got to it, or the release was made from another branch. Run the workflow on main's newest commit.
+```
+cadence: v1.5.0, the newest release, is not in this commit's history
+next: fix what the line above names, then run cadence again
+```
 
-**`the release tags here are not origin's`.** Another run released something after this clone was made, or the clone lacks a tag. Run the workflow again on the newest commit.
+**Why:** The newest release was made from a later commit or from another branch, so counting on from this commit could give a number that is taken.
 
-**`v1.5.0 has a tag and no release, so its own workflow run has to finish first`.** A run stopped between the tag and the release. Run that commit's workflow again, then this one.
+**Fix:** Run the workflow of main's newest commit, whose history holds that release.
 
-**`gh api: exit status 1` with `Reference already exists`.** The tag was made after this clone was. Run the workflow again, which fetches it.
+### Two releases ran at once
+
+```
+cadence: the release tags here are not origin's, whose newest is v1.5.0 at "229aa15e0e838ee5a488690bb14f5b9a9e883101"
+next: run the workflow again, which finishes a release that stopped halfway
+```
+
+**Why:** Another run made or removed a release tag after this one had fetched the tags.
+
+**Fix:** Run the workflow of main's newest commit, which fetches the tags anew.
+
+### A release stopped halfway
+
+```
+cadence: v1.5.0 has a tag and no release, so its own workflow run has to finish first
+next: run the workflow again, which finishes a release that stopped halfway
+```
+
+**Why:** The run for `v1.5.0` made its tag, then failed before it made the release.
+
+**Fix:** Find the run of the tagged commit, run that one again, and then this one:
+
+```sh
+gh run list --workflow release.yaml --commit "$(git rev-parse 'v1.5.0^{commit}')"
+gh run rerun <id>
+```
 
 ## License
 

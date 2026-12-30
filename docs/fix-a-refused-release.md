@@ -15,7 +15,7 @@ Find your message below. `v1.5.0` stands for your version.
 
 | Message | Do this |
 | --- | --- |
-| `this clone is shallow` | set `fetch-depth: 0` for `actions/checkout`, or run `git fetch --unshallow` |
+| `this clone is shallow, so it may lack the newest release` | set `fetch-depth: 0` for `actions/checkout`, or run `git fetch --unshallow` |
 | `v1.5.0, the newest release, is not in this commit's history` | run the workflow on main's newest commit; this one is older, or on another branch |
 | `v1.4.0 already is a release of this commit, and v1.5.0 is newer` | release a newer commit |
 | `v2.0.0 needs the module path in go.mod … to end in /v2` | [change the module path](#a-go-project-goes-to-v2) |
