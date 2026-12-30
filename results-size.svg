@@ -1,13 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 94" role="img" aria-label="Lines of code: cadence 1195, svu v3.4.4 1242, git-cliff v2.14.2 13143">
-<style>.label, .value, .title { font: 13px ui-sans-serif, system-ui, sans-serif; fill: #6e7781 } .title { font-size: 14px; font-weight: 600 } .value { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px } .theirs { fill: #8c959f; fill-opacity: 0.6 } .ours { fill: #2f81f7 }</style>
-<text x="0" y="16" class="title">Lines of code, tests included, without blanks, comments or generated code</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 94" role="img" aria-label="Lines of code: cadence 601 and 594 of tests, svu v3.4.4 675 and 567 of tests, git-cliff v2.14.2 6347 and 6796 of tests">
+<style>.label, .value, .title { font: 13px ui-sans-serif, system-ui, sans-serif; fill: #6e7781 } .title { font-size: 14px; font-weight: 600 } .value { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px } .theirs { fill: #8c959f; fill-opacity: 0.6 } .ours { fill: #2f81f7 } .tests { opacity: 0.45 }</style>
+<text x="0" y="16" class="title">Lines of code, program and then its tests, without blanks, comments or generated code</text>
 <text x="0" y="44" class="label">cadence</text>
-<rect x="130" y="33" width="43.6" height="14" rx="3" class="ours"/>
-<text x="720" y="44" text-anchor="end" class="value">1195 lines</text>
+<rect x="130" y="33" width="20.1" height="14" class="ours"/>
+<rect x="150.1" y="33" width="19.9" height="14" class="ours tests"/>
+<text x="720" y="44" text-anchor="end" class="value">601 + 594 tests</text>
 <text x="0" y="66" class="label">svu v3.4.4</text>
-<rect x="130" y="55" width="45.4" height="14" rx="3" class="theirs"/>
-<text x="720" y="66" text-anchor="end" class="value">1242 lines</text>
+<rect x="130" y="55" width="22.6" height="14" class="theirs"/>
+<rect x="152.6" y="55" width="19.0" height="14" class="theirs tests"/>
+<text x="720" y="66" text-anchor="end" class="value">675 + 567 tests</text>
 <text x="0" y="88" class="label">git-cliff v2.14.2</text>
-<rect x="130" y="77" width="480.0" height="14" rx="3" class="theirs"/>
-<text x="720" y="88" text-anchor="end" class="value">13143 lines</text>
+<rect x="130" y="77" width="212.5" height="14" class="theirs"/>
+<rect x="342.5" y="77" width="227.5" height="14" class="theirs tests"/>
+<text x="720" y="88" text-anchor="end" class="value">6347 + 6796 tests</text>
 </svg>

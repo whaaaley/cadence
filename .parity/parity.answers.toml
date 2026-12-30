@@ -405,16 +405,6 @@ verdict = "project"
 behavior = "which local files git leaves out, and which scripts the project runs"
 [files."scripts/loc.sh"]
 
-[[files."scripts/loc.sh".24fd9328f75e]]
-why = "Line 3 names each repo's own code and comparisons, and only parity's count leaves out Python comments."
-verdict = "project"
-behavior = "what cadence's chart counts"
-
-[[files."scripts/loc.sh".455dca3e420a]]
-why = "Line 3 names each repo's own code and comparisons, and only parity's count leaves out Python comments."
-verdict = "project"
-behavior = "what cadence's chart counts"
-
 [[files."scripts/loc.sh".8a32c81c817e]]
 why = "Line 3 names each repo's own code and comparisons, and only parity's count leaves out Python comments."
 verdict = "project"
