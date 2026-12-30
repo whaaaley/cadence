@@ -313,3 +313,18 @@ behavior = "which tools and rows scripts/compared tries"
 why = "Line 3 names each repo's own code and the tools it is compared with."
 verdict = "project"
 behavior = "cadence's chart counts cadence's Go code alone"
+
+[[files."scripts/loc.sh".1fb852c07a79]]
+why = "Canon's charts stay in its root until the user opens its locked scripts/check, which reads them there; every other tool keeps them in assets/."
+verdict = "project"
+behavior = "where scripts/loc.sh writes and checks the size chart"
+
+[[files."scripts/loc.sh".26826919623d]]
+why = "Canon's charts stay in its root until the user opens its locked scripts/check, which reads them there; every other tool keeps them in assets/."
+verdict = "project"
+behavior = "where scripts/loc.sh writes and checks the size chart"
+
+[[files."scripts/loc.sh".be36bf30a843]]
+why = "Canon's charts stay in its root until the user opens its locked scripts/check, which reads them there; every other tool keeps them in assets/."
+verdict = "project"
+behavior = "where scripts/loc.sh writes and checks the size chart"

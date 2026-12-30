@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.."
 
 # Times cadence at its newest tag against the svu and git-cliff programs given, each naming the next version of one repository, BENCH_RUNS times each (40 by default).
 # The repository holds 1,000 commits, and its release v0.1.0 is on the 900th.
-# It writes results.json, results-time.svg and results-memory.svg, and needs hyperfine and GNU time, which macOS names gtime.
+# It writes results.json, assets/results-time.svg and assets/results-memory.svg, and needs hyperfine and GNU time, which macOS names gtime.
 # It refuses to start while the one-minute load is above 1.5, unless BENCH_ANY_LOAD=1 is set.
 # uptime and the tools translate what they print, and it is read in English.
 export LC_ALL=C

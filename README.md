@@ -191,7 +191,7 @@ It refuses to start while the one-minute load is above 1.5, unless `BENCH_ANY_LO
 
 ### Time
 
-<img src="results-time.svg" width="100%" alt="Time of cadence, svu and git-cliff to name the next version">
+<img src="assets/results-time.svg" width="100%" alt="Time of cadence, svu and git-cliff to name the next version">
 
 Each tool names the next version of one repository, 100 times in turn, after three rounds that are not counted, and must print v0.2.0 every time.
 The repository holds 1,000 commits, with its last release on the 900th.
@@ -200,13 +200,13 @@ Time and memory were measured on December 22, 2026, with cadence v0.2.11.
 
 ### Memory
 
-<img src="results-memory.svg" width="100%" alt="Peak memory of cadence, svu and git-cliff naming the next version">
+<img src="assets/results-memory.svg" width="100%" alt="Peak memory of cadence, svu and git-cliff naming the next version">
 
 Memory is the peak of the largest process in one run, any `git` it starts included: 4.5 MiB for cadence, 10.7 MiB for svu and 16.4 MiB for git-cliff.
 
 ### Size
 
-<img src="results-size.svg" width="100%" alt="Lines of code of cadence, svu and git-cliff">
+<img src="assets/results-size.svg" width="100%" alt="Lines of code of cadence, svu and git-cliff">
 
 The chart counts the Go code of cadence and svu and the Rust code of git-cliff, program and tests apart, without blanks, comments or generated code.
 `scripts/loc.sh` draws it again from the tracked files.
@@ -255,9 +255,10 @@ CLAUDE.md                   links to this README, for Claude Code
 countersign.toml            the checks and hooks only the maintainer may approve changes to
 .gitattributes              checks every text file out with LF line endings, on every platform
 results.json                benchmark measurements
-results-time.svg            the time chart above, drawn from results.json
-results-memory.svg          the memory chart above, drawn from results.json
-results-size.svg            the lines-of-code chart above
+assets/
+  results-time.svg          the time chart above, drawn from results.json
+  results-memory.svg        the memory chart above, drawn from results.json
+  results-size.svg          the lines-of-code chart above
 scripts/
   check                     runs the lint, test and rule checks
   bench                     times cadence against svu and git-cliff
@@ -277,7 +278,7 @@ scripts/check decisions  # canon's rules in .canon/
 scripts/check github     # the page on GitHub, with gh
 ```
 
-When `lint` names `results-size.svg`, the chart shows another line count than the files have: `scripts/loc.sh` draws it again.
+When `lint` names `assets/results-size.svg`, the chart shows another line count than the files have: `scripts/loc.sh` draws it again.
 [Dogtag](https://whaaaley.github.io/dogtag/) holds each name to Conventional Files, and `names.yaml` runs it on every push: `go run github.com/whaaaley/dogtag@v0.5.0`.
 In the tests a script stands in for `gh`, so none reaches GitHub.
 [Canon](https://github.com/whaaaley/canon) is a separate tool, and has to be installed.
