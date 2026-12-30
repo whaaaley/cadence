@@ -32,15 +32,15 @@ verdict = "project"
 behavior = "cadence's CI runs cadence's own checks, on one platform"
 [files.".github/workflows/release.yaml"]
 
-[[files.".github/workflows/release.yaml".1b8fa4434d19]]
-why = "cadence releases itself from its own source, where the others run the release they pin."
-verdict = "project"
-behavior = "cadence is released by the code it releases"
-
 [[files.".github/workflows/release.yaml".333342c8254a]]
 why = "cadence releases itself from its own source, where the others run the release they pin."
 verdict = "project"
 behavior = "cadence is released by the code it releases"
+
+[[files.".github/workflows/release.yaml".5e762a2ec283]]
+why = "Only canon and dogtag ship a program for each platform, and only saga a Linux archive; the others are installed with go install."
+verdict = "project"
+behavior = "canon's release carries binaries"
 [files.".gitignore"]
 
 [[files.".gitignore".b3e042729834]]
