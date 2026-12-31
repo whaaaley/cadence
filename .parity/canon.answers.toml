@@ -1,10 +1,4 @@
 [files]
-[files.".canon-shared/assets.toml"]
-
-[[files.".canon-shared/assets.toml".file]]
-why = "The locked scripts/check of canon still draws its three charts into the root; they move to assets/ on the day the user approves its change."
-verdict = "project"
-behavior = "where canon keeps its charts"
 [files.".github/workflows/check.yaml"]
 
 [[files.".github/workflows/check.yaml".0729695b5ce0]]
@@ -17,22 +11,17 @@ why = "canon and parity run checks of their own, on more platforms or with Node.
 verdict = "project"
 behavior = "cadence's CI runs cadence's own checks, on one platform"
 
-[[files.".github/workflows/check.yaml".1a73787692e9]]
-why = "canon and parity run checks of their own, on more platforms or with Node."
-verdict = "project"
-behavior = "cadence's CI runs cadence's own checks, on one platform"
-
-[[files.".github/workflows/check.yaml".3a920d130c23]]
-why = "canon and parity run checks of their own, on more platforms or with Node."
-verdict = "project"
-behavior = "cadence's CI runs cadence's own checks, on one platform"
-
 [[files.".github/workflows/check.yaml".5188b6b1df0b]]
 why = "canon and parity run checks of their own, on more platforms or with Node."
 verdict = "project"
 behavior = "cadence's CI runs cadence's own checks, on one platform"
 
 [[files.".github/workflows/check.yaml".e8ce50f1bcfc]]
+why = "canon and parity run checks of their own, on more platforms or with Node."
+verdict = "project"
+behavior = "cadence's CI runs cadence's own checks, on one platform"
+
+[[files.".github/workflows/check.yaml".eb0f57920c41]]
 why = "canon and parity run checks of their own, on more platforms or with Node."
 verdict = "project"
 behavior = "cadence's CI runs cadence's own checks, on one platform"
@@ -197,7 +186,7 @@ verdict = "project"
 behavior = "which local files git leaves out, and which scripts the project runs"
 [files."scripts/check"]
 
-[[files."scripts/check".0df23a85058e]]
+[[files."scripts/check".07385445b31d]]
 why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
 verdict = "project"
 behavior = "scripts/check runs cadence's own lint, test and rule checks"
@@ -207,12 +196,7 @@ why = "Each project's checks differ by what it builds and tests; the github func
 verdict = "project"
 behavior = "scripts/check runs cadence's own lint, test and rule checks"
 
-[[files."scripts/check".4b97ac909d9a]]
-why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
-verdict = "project"
-behavior = "scripts/check runs cadence's own lint, test and rule checks"
-
-[[files."scripts/check".5be0e21c7f70]]
+[[files."scripts/check".385c69628ec4]]
 why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
 verdict = "project"
 behavior = "scripts/check runs cadence's own lint, test and rule checks"
@@ -222,12 +206,17 @@ why = "Each project's checks differ by what it builds and tests; the github func
 verdict = "project"
 behavior = "scripts/check runs cadence's own lint, test and rule checks"
 
-[[files."scripts/check".b7b13cef3a3f]]
+[[files."scripts/check".b336341b8c84]]
 why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
 verdict = "project"
 behavior = "scripts/check runs cadence's own lint, test and rule checks"
 
 [[files."scripts/check".bebbadf0b699]]
+why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
+verdict = "project"
+behavior = "scripts/check runs cadence's own lint, test and rule checks"
+
+[[files."scripts/check".e9be6827ed88]]
 why = "Each project's checks differ by what it builds and tests; the github function is the same in every project."
 verdict = "project"
 behavior = "scripts/check runs cadence's own lint, test and rule checks"
@@ -273,18 +262,3 @@ behavior = "which tools and rows scripts/compared tries"
 why = "Line 3 names each repo's own code and the tools it is compared with."
 verdict = "project"
 behavior = "cadence's chart counts cadence's Go code alone"
-
-[[files."scripts/loc.sh".1fb852c07a79]]
-why = "Canon's charts stay in its root until the user opens its locked scripts/check, which reads them there; every other tool keeps them in assets/."
-verdict = "project"
-behavior = "where scripts/loc.sh writes and checks the size chart"
-
-[[files."scripts/loc.sh".3f0fdfd045cf]]
-why = "Canon's charts stay in its root until the user opens its locked scripts/check, which reads them there; every other tool keeps them in assets/."
-verdict = "project"
-behavior = "which folder holds the charts"
-
-[[files."scripts/loc.sh".9fbf9b42c9e1]]
-why = "Canon's charts stay in its root until the user opens its locked scripts/check, which reads them there; every other tool keeps them in assets/."
-verdict = "project"
-behavior = "which folder holds the charts"

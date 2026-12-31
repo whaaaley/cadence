@@ -3,7 +3,7 @@
 <p align="center">
   <a href="https://github.com/whaaaley/cadence/actions/workflows/release.yaml"><img src="https://github.com/whaaaley/cadence/actions/workflows/release.yaml/badge.svg" alt="Release"></a>
   <a href="https://pkg.go.dev/github.com/whaaaley/cadence"><img src="https://pkg.go.dev/badge/github.com/whaaaley/cadence.svg" alt="Go Reference"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License: MIT"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/MIT-blue" alt="License: MIT"></a>
 </p>
 
 **Push your work, and the next version numbers and releases itself.**
@@ -268,7 +268,7 @@ scripts/
   bench                     times cadence against svu and git-cliff
   compared                  tries each row of the comparison table
   loc.sh                    draws results-size.svg
-.github/workflows/          the checks, the file names, and the release of main after them
+.github/workflows/          the checks, and the release of main after them
 ```
 
 ## Testing instructions
@@ -276,14 +276,15 @@ scripts/
 Run each check from the repository's root:
 
 ```sh
-scripts/check lint       # gofmt, go vet for Linux, macOS and Windows, and the size chart
+scripts/check lint       # gofmt, go vet on each system, exhaustive, dogtag, and the size chart
 scripts/check test       # go test ./..., on real repositories in temporary folders
+scripts/check cov        # go test -cover ./..., each package's share
 scripts/check decisions  # canon's rules in .canon/
 scripts/check github     # the page on GitHub, with gh
 ```
 
 When `lint` names `assets/results-size.svg`, the chart shows another line count than the files have: `scripts/loc.sh` draws it again.
-[Dogtag](https://whaaaley.github.io/dogtag/) holds each name to Conventional Files, and `names.yaml` runs it on every push: `go run github.com/whaaaley/dogtag@v0.5.0`.
+[Dogtag](https://whaaaley.github.io/dogtag/) holds each name to Conventional Files, and `scripts/check lint` runs it: `go run github.com/whaaaley/dogtag@v0.5.0`.
 In the tests a script stands in for `gh`, so none reaches GitHub.
 [Canon](https://github.com/whaaaley/canon) is a separate tool, and has to be installed.
 A GitHub page passes with a description of 115 to 140 characters, a website, at least five topics including `go`, and the README's badge block.
