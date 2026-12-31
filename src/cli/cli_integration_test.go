@@ -145,6 +145,11 @@ func TestNextIsQuietWhereNoTagCanBeMissing(t *testing.T) {
 	if stdout, stderr := cadence(t, 0, "next"); stdout != "v0.1.0\n" || stderr != "" {
 		t.Errorf("next without a remote: stdout %q, stderr %q", stdout, stderr)
 	}
+	project(t)
+	git(t, "config", "remote.origin.mirror", "invalid")
+	if stdout, stderr := cadence(t, 0, "next"); stdout != "v0.1.0\n" || stderr != "" {
+		t.Errorf("next where git can't list the remotes: stdout %q, stderr %q", stdout, stderr)
+	}
 	log := project(t)
 	push(t)
 	if stdout, stderr := cadence(t, 0, "release"); stdout != "v0.1.0\n" || stderr != "" {

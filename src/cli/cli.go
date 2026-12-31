@@ -88,9 +88,7 @@ func Run(args []string, getenv func(string) string, stdout, stderr io.Writer) in
 		if err := r.Publish(); err != nil {
 			return stop(err.Error(), "run the workflow again, which finishes a release that stopped halfway")
 		}
-	} else if lacks, err := r.MayLackTags(); err != nil {
-		return stop(err.Error(), "fix what the line above names, then run cadence again")
-	} else if lacks {
+	} else if r.MayLackTags() {
 		fmt.Fprintln(stderr, "cadence: no release tag here, so this is the first release. If it isn't, run git fetch --tags")
 	}
 	fmt.Fprintln(stdout, r.Version)
