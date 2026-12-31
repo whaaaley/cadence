@@ -29,6 +29,9 @@ DESCRIPTION
     commit is released already, both print that version, and release
     publishes nothing new.
 
+    Where the repository has a remote and no release tag, next says
+    on stderr that this clone may lack its tags.
+
 OPTIONS
     --stable
         Make the next release of a 0.x project v1.0.0. It changes
@@ -85,6 +88,10 @@ func Run(args []string, getenv func(string) string, stdout, stderr io.Writer) in
 		if err := r.Publish(); err != nil {
 			return stop(err.Error(), "run the workflow again, which finishes a release that stopped halfway")
 		}
+	} else if lacks, err := r.MayLackTags(); err != nil {
+		return stop(err.Error(), "fix what the line above names, then run cadence again")
+	} else if lacks {
+		fmt.Fprintln(stderr, "cadence: no release tag here, so this is the first release. If it isn't, run git fetch --tags")
 	}
 	fmt.Fprintln(stdout, r.Version)
 	return 0

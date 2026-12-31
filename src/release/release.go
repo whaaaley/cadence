@@ -51,6 +51,15 @@ func Next(stable bool) (Release, error) {
 	return count(local, head, stable)
 }
 
+// MayLackTags reports whether no release tag is here though the repository has a remote, whose tags this clone may have been made without.
+func (r Release) MayLackTags() (bool, error) {
+	if len(r.tags) > 0 {
+		return false, nil
+	}
+	remotes, err := git("remote")
+	return remotes != "", err
+}
+
 // readTags reads the release tags that a Git command lists.
 func readTags(args ...string) (tags, error) {
 	list, err := git(args...)

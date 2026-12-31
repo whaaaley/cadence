@@ -113,6 +113,9 @@ DESCRIPTION
     commit is released already, both print that version, and release
     publishes nothing new.
 
+    Where the repository has a remote and no release tag, next says
+    on stderr that this clone may lack its tags.
+
 OPTIONS
     --stable
         Make the next release of a 0.x project v1.0.0. It changes

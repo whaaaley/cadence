@@ -42,6 +42,12 @@ The first row that fits any commit since the newest release decides:
 
 With no release yet, it is v0.1.0, or v1.0.0 with `--stable`.
 
+A clone made without its tags looks just like that. So where the repository has a remote and no release tag, `cadence next` adds one line on stderr, and prints and exits as before:
+
+```
+cadence: no release tag here, so this is the first release. If it isn't, run git fetch --tags
+```
+
 A breaking change has a `!` before the colon, or a `BREAKING CHANGE` footer. [Motto's reference](https://github.com/whaaaley/motto/blob/main/docs/reference.md#breaking-changes) says when a footer counts.
 
 Use `feat` when you deprecate something. Semantic Versioning asks for a minor release there.

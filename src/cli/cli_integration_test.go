@@ -119,6 +119,39 @@ func TestNextNumbersFromTheCommits(t *testing.T) {
 	}
 }
 
+func TestNextWarnsInACloneWithoutItsTags(t *testing.T) {
+	project(t)
+	git(t, "tag", "v0.2.6")
+	push(t)
+	origin := git(t, "remote", "get-url", "origin")
+	t.Chdir(t.TempDir())
+	git(t, "clone", "-q", "--no-tags", "-b", "main", origin, ".")
+	const warning = "cadence: no release tag here, so this is the first release. If it isn't, run git fetch --tags\n"
+	if stdout, stderr := cadence(t, 0, "next"); stdout != "v0.1.0\n" || stderr != warning {
+		t.Errorf("without its tags: stdout %q, stderr %q", stdout, stderr)
+	}
+	if stdout, stderr := cadence(t, 0, "next", "--stable"); stdout != "v1.0.0\n" || stderr != warning {
+		t.Errorf("with --stable: stdout %q, stderr %q", stdout, stderr)
+	}
+	git(t, "fetch", "-q", "--tags")
+	if stdout, stderr := cadence(t, 0, "next"); stdout != "v0.2.6\n" || stderr != "" {
+		t.Errorf("with its tags: stdout %q, stderr %q", stdout, stderr)
+	}
+}
+
+func TestNextIsQuietWhereNoTagCanBeMissing(t *testing.T) {
+	project(t)
+	git(t, "remote", "remove", "origin")
+	if stdout, stderr := cadence(t, 0, "next"); stdout != "v0.1.0\n" || stderr != "" {
+		t.Errorf("next without a remote: stdout %q, stderr %q", stdout, stderr)
+	}
+	log := project(t)
+	push(t)
+	if stdout, stderr := cadence(t, 0, "release"); stdout != "v0.1.0\n" || stderr != "" {
+		t.Errorf("release, whose tags are compared with origin's: stdout %q, stderr %q, calls %s", stdout, stderr, calls(t, log))
+	}
+}
+
 func TestNextCountsFromAReleaseThatWasMergedIn(t *testing.T) {
 	project(t)
 	main := git(t, "branch", "--show-current")
