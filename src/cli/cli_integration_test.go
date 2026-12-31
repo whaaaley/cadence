@@ -125,7 +125,8 @@ func TestNextWarnsInACloneWithoutItsTags(t *testing.T) {
 	push(t)
 	origin := git(t, "remote", "get-url", "origin")
 	t.Chdir(t.TempDir())
-	git(t, "clone", "-q", "--no-tags", "-b", "main", origin, ".")
+	git(t, "clone", "-q", "-b", "main", origin, ".")
+	git(t, "tag", "-d", "v0.2.6")
 	const warning = "cadence: no release tag here, so this is the first release. If it isn't, run git fetch --tags\n"
 	if stdout, stderr := cadence(t, 0, "next"); stdout != "v0.1.0\n" || stderr != warning {
 		t.Errorf("without its tags: stdout %q, stderr %q", stdout, stderr)
