@@ -190,7 +190,7 @@ BENCH_RUNS=100 scripts/bench "$(command -v svu)" "$(command -v git-cliff)"
 ```
 
 It needs [hyperfine](https://github.com/sharkdp/hyperfine) and GNU time, which macOS names `gtime`.
-It refuses to start while the one-minute load is above 1.5, unless `BENCH_ANY_LOAD=1` is set, and `results.json` records the load.
+It refuses to start while the one-minute load is above 1.5, unless `BENCH_ANY_LOAD=1` is set.
 
 ### Time
 
@@ -213,7 +213,7 @@ On Linux, it is read with 2 MiB huge pages turned off, since one more or less wo
 <img src="assets/results-size.svg" width="100%" alt="Lines of code of cadence, svu and git-cliff">
 
 The chart counts the Go code of cadence and svu and the Rust code of git-cliff, without tests, blanks, comments or generated code.
-`scripts/loc.sh` draws it again from the tracked files.
+[Stave](https://github.com/whaaaley/stave) draws the charts from `charts.json`, and `stave count` counts the lines again.
 
 ## Compared with others
 
@@ -258,16 +258,15 @@ CLAUDE.md                   links to this README, for Claude Code
 .parity/                    which files cadence keeps in step with its sibling projects
 countersign.toml            the checks and hooks only the maintainer may approve changes to
 .gitattributes              checks every text file out with LF line endings, on every platform
-results.json                benchmark measurements
+charts.json                 the numbers behind each chart, from which stave draws it
 assets/
-  results-time.svg          the time chart above, drawn from results.json
-  results-memory.svg        the memory chart above, drawn from results.json
+  results-time.svg          the time chart above
+  results-memory.svg        the memory chart above
   results-size.svg          the lines-of-code chart above
 scripts/
   check                     runs the lint, test and rule checks
   bench                     times cadence against svu and git-cliff
   compared                  tries each row of the comparison table
-  loc.sh                    draws results-size.svg
 .github/workflows/          the checks, and the release of main after them
 ```
 
@@ -276,14 +275,14 @@ scripts/
 Run each check from the repository's root:
 
 ```sh
-scripts/check lint       # gofmt, go vet on each system, exhaustive, dogtag, and the size chart
+scripts/check lint       # gofmt, go vet on each system, exhaustive, dogtag, and the charts
 scripts/check test       # go test ./..., on real repositories in temporary folders
 scripts/check cov        # go test -cover ./..., each package's share
 scripts/check decisions  # canon's rules in .canon/
 scripts/check github     # the page on GitHub, with gh
 ```
 
-When `lint` names `assets/results-size.svg`, the chart shows another line count than the files have: `scripts/loc.sh` draws it again.
+When `lint` names a chart, it no longer shows what `charts.json` says or how many lines the files have: `go run github.com/whaaaley/stave@v0.1.2 count` draws it again.
 [Dogtag](https://whaaaley.github.io/dogtag/) holds each name to Conventional Files, and `scripts/check lint` runs it: `go run github.com/whaaaley/dogtag@v0.5.0`.
 In the tests a script stands in for `gh`, so none reaches GitHub.
 [Canon](https://github.com/whaaaley/canon) is a separate tool, and has to be installed.

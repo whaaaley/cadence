@@ -118,7 +118,7 @@ why = "Each project's benchmark times its own command, against the tools closest
 verdict = "project"
 behavior = "which programs scripts/bench builds and times"
 
-[[files."scripts/bench".3ab993e30492]]
+[[files."scripts/bench".3f6fd9443c09]]
 why = "Each project's benchmark times its own command, against the tools closest to it, so the programs, versions and workload differ."
 verdict = "project"
 behavior = "which programs scripts/bench builds and times"
@@ -128,12 +128,12 @@ why = "Each project's benchmark times its own command, against the tools closest
 verdict = "project"
 behavior = "which programs scripts/bench builds and times"
 
-[[files."scripts/bench".54aa2c3e43a5]]
+[[files."scripts/bench".5d8bc2634593]]
 why = "Each project's benchmark times its own command, against the tools closest to it, so the programs, versions and workload differ."
 verdict = "project"
 behavior = "which programs scripts/bench builds and times"
 
-[[files."scripts/bench".ac4b02085bfa]]
+[[files."scripts/bench".d814bd6c2ac4]]
 why = "Each project's benchmark times its own command, against the tools closest to it, so the programs, versions and workload differ."
 verdict = "project"
 behavior = "which programs scripts/bench builds and times"
@@ -189,9 +189,3 @@ behavior = "which tools and rows scripts/compared tries"
 why = "Each project's comparison table names its own competitors, so the commands tried and the results expected differ."
 verdict = "project"
 behavior = "which tools and rows scripts/compared tries"
-[files."scripts/loc.sh"]
-
-[[files."scripts/loc.sh".d0edf6501941]]
-why = "Line 3 names each repo's own code and the tools it is compared with."
-verdict = "project"
-behavior = "cadence's chart counts cadence's Go code alone"

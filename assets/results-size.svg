@@ -1,13 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 94" role="img" aria-label="Lines of code: cadence 622, svu v3.4.4 675, git-cliff v2.14.2 6,347">
-<style>.label, .value, .title { font: 13px ui-sans-serif, system-ui, sans-serif; fill: #6e7781 } .title { font-size: 14px; font-weight: 600 } .value { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px } .theirs { fill: #8c959f; fill-opacity: 0.6 } .ours { fill: #2f81f7 }</style>
-<text x="0" y="16" class="title">Lines of code, without tests, blanks, comments or generated code</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="94" role="img" aria-label="Lines of code: cadence 661, svu v3.4.4 675, git-cliff v2.14.2 6,214">
+<style>.label, .value, .title, .group { font: 13px ui-sans-serif, system-ui, sans-serif; fill: #6e7781 } .title { font-size: 14px; font-weight: 600 } .group { font-weight: 600 } .value { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px } .theirs { fill: #8c959f; fill-opacity: 0.6 } .ours { fill: #2f81f7 }</style>
+<text x="0" y="16" class="title">Lines of code</text>
 <text x="0" y="44" class="label">cadence</text>
-<rect x="139" y="33" width="52.1" height="14" class="ours"/>
-<text x="720" y="44" text-anchor="end" class="value">622</text>
+<text x="100%" y="44" text-anchor="end" class="value">661</text>
 <text x="0" y="66" class="label">svu v3.4.4</text>
-<rect x="139" y="55" width="56.6" height="14" class="theirs"/>
-<text x="720" y="66" text-anchor="end" class="value">675</text>
+<text x="100%" y="66" text-anchor="end" class="value">675</text>
 <text x="0" y="88" class="label">git-cliff v2.14.2</text>
-<rect x="139" y="77" width="532.0" height="14" class="theirs"/>
-<text x="720" y="88" text-anchor="end" class="value">6,347</text>
+<text x="100%" y="88" text-anchor="end" class="value">6,214</text>
+<rect x="139" y="33" height="14" rx="3" class="ours" style="width:calc(10.637% - 20.00px)"/>
+<rect x="139" y="55" height="14" rx="3" class="theirs" style="width:calc(10.863% - 20.42px)"/>
+<rect x="139" y="77" height="14" rx="3" class="theirs" style="width:calc(100.000% - 188.00px)"/>
 </svg>

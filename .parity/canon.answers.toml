@@ -1,4 +1,10 @@
 [files]
+[files.".canon/scripts.toml"]
+
+[[files.".canon/scripts.toml".96b35bc3f932]]
+why = "The other side keeps .sh scripts, so its rule covers them too. This side has none, and canon refuses a path that matches no file."
+verdict = "project"
+behavior = "canon check would fail, since the rule would name a path that matches no file."
 [files.".github/workflows/check.yaml"]
 
 [[files.".github/workflows/check.yaml".0729695b5ce0]]
@@ -256,9 +262,3 @@ behavior = "which tools and rows scripts/compared tries"
 why = "Each project's comparison table names its own competitors, so the commands tried and the results expected differ."
 verdict = "project"
 behavior = "which tools and rows scripts/compared tries"
-[files."scripts/loc.sh"]
-
-[[files."scripts/loc.sh".0589ebee15e6]]
-why = "Line 3 names each repo's own code and the tools it is compared with."
-verdict = "project"
-behavior = "cadence's chart counts cadence's Go code alone"

@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "charts": [
+    {
+      "file": "assets/results-time.svg",
+      "title": "Time to name the next version, median",
+      "unit": "ms",
+      "date": "2026-12-30",
+      "computer": "Core i7-8700K, linux amd64",
+      "rows": [
+        {"name": "cadence", "version": "v0.2.40", "value": 4.353, "low": 4.019, "high": 5.187, "ours": true},
+        {"name": "svu", "version": "v3.4.4", "value": 7.083, "low": 6.414, "high": 9.752},
+        {"name": "git-cliff", "version": "v2.14.2", "value": 74.432, "low": 71.134, "high": 114.39}
+      ]
+    },
+
+    {
+      "file": "assets/results-memory.svg",
+      "title": "Peak memory of the largest process, median",
+      "unit": "MiB",
+      "date": "2026-12-30",
+      "computer": "Core i7-8700K, linux amd64",
+      "rows": [
+        {"name": "cadence", "version": "v0.2.40", "value": 4.619, "low": 4.383, "high": 4.801, "ours": true},
+        {"name": "svu", "version": "v3.4.4", "value": 10.346, "low": 9.777, "high": 10.633},
+        {"name": "git-cliff", "version": "v2.14.2", "value": 18.332, "low": 18.066, "high": 18.52}
+      ]
+    },
+
+    {
+      "file": "assets/results-size.svg",
+      "title": "Lines of code",
+      "unit": "lines",
+      "date": "2026-12-31",
+      "rows": [
+        {"name": "cadence", "value": 661, "ours": true, "count": {"files": ["*.go"]}},
+        {"name": "svu", "version": "v3.4.4", "value": 675, "count": {"files": ["*.go"], "repository": "https://github.com/caarlos0/svu"}},
+        {"name": "git-cliff", "version": "v2.14.2", "value": 6214, "count": {"files": ["*.rs"], "repository": "https://github.com/orhun/git-cliff"}}
+      ]
+    }
+  ]
+}
