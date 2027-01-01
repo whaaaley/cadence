@@ -47,7 +47,7 @@ func project(t testing.TB) (log string) {
 	git(t, "init", "-q", "-b", "main")
 	add(t, "chore: start")
 	origin := filepath.Join(bin, "origin")
-	git(t, "init", "-q", "--bare", "-b", "main", origin)
+	git(t, "init", "-q", "--bare", origin)
 	git(t, "remote", "add", "origin", origin)
 	return log
 }
@@ -71,7 +71,7 @@ func env(values map[string]string) func(string) string {
 func cadence(t testing.TB, code int, args ...string) (string, string) {
 	t.Helper()
 	var stdout, stderr bytes.Buffer
-	if got := Run(args, env(map[string]string{"GITHUB_ACTIONS": "true", "GITHUB_SHA": git(t, "rev-parse", "HEAD")}), &stdout, &stderr); got != code {
+	if got := Run(args, env(map[string]string{"GITHUB_ACTIONS": "true", "GITHUB_SHA": git(t, "rev-parse", "HEAD"), "GITHUB_REF": "refs/heads/main"}), &stdout, &stderr); got != code {
 		t.Fatalf("%q: exit %d, not %d: %s", args, got, code, stderr.String())
 	}
 	return stdout.String(), stderr.String()
@@ -275,11 +275,13 @@ func TestReleaseSaysWhenANewerCommitChangedAWorkflow(t *testing.T) {
 	for _, test := range []struct {
 		name, file, says string
 		behind, newer    bool
+		elsewhere        bool // origin opens on develop, which alone holds the change
 	}{
 		{name: "a newer commit changed a workflow", file: ".github/workflows/check.yaml", says: forbidden, behind: true, newer: true},
 		{name: "a newer commit changed something else", file: "README.md", says: forbidden, behind: true},
 		{name: "this commit is the newest", file: ".github/workflows/check.yaml", says: forbidden},
 		{name: "GitHub gives another reason", file: ".github/workflows/check.yaml", says: "gh: Reference already exists (HTTP 422)", behind: true},
+		{name: "only another branch has the change", file: ".github/workflows/check.yaml", says: forbidden, behind: true, elsewhere: true},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			project(t)
@@ -289,7 +291,12 @@ func TestReleaseSaysWhenANewerCommitChangedAWorkflow(t *testing.T) {
 			write(t, test.file, "changed\n")
 			git(t, "add", test.file)
 			git(t, "commit", "-q", "-m", "ci: change a file")
-			push(t)
+			if test.elsewhere {
+				git(t, "push", "-q", "origin", "HEAD:refs/heads/develop", "HEAD~1:refs/heads/main")
+				git(t, "-C", git(t, "remote", "get-url", "origin"), "symbolic-ref", "HEAD", "refs/heads/develop")
+			} else {
+				push(t)
+			}
 			if test.behind {
 				git(t, "checkout", "-q", "HEAD~1")
 			}

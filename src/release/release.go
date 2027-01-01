@@ -125,10 +125,10 @@ func published(v version.Version) (bool, error) {
 // ErrNewerWorkflow says why GitHub refuses a tag that needs nothing: the newer commit's run releases what this one would have.
 var ErrNewerWorkflow = errors.New("GitHub refuses this tag, since a newer commit changed .github/workflows")
 
-// workflowsChangedSince reports whether origin's main branch is ahead of r with other workflow files, which a workflow's token may not tag past.
+// workflowsChangedSince reports whether ref, the branch that is released, is ahead of r on origin with other workflow files, which a workflow's token may not tag past.
 // It only explains a refusal, so where Git can't tell it reports false, and GitHub's own words stand.
-func (r Release) workflowsChangedSince() bool {
-	if _, err := git("fetch", "--quiet", "--no-tags", "origin", "HEAD"); err != nil {
+func (r Release) workflowsChangedSince(ref string) bool {
+	if _, err := git("fetch", "--quiet", "--no-tags", "origin", ref); err != nil {
 		return false
 	}
 	if _, err := git("merge-base", "--is-ancestor", r.Head, "FETCH_HEAD"); err != nil {
@@ -138,9 +138,9 @@ func (r Release) workflowsChangedSince() bool {
 	return err == nil && changed != ""
 }
 
-// Publish releases r on GitHub, or finishes a release whose tag an earlier run made.
+// Publish releases r, the commit a run for ref checked out, on GitHub, or finishes a release whose tag an earlier run made.
 // It creates the tag first, which GitHub refuses when the tag exists, so two runs never share a version.
-func (r Release) Publish() error {
+func (r Release) Publish(ref string) error {
 	// This clone may have missed a release made after it, or hold a tag that GitHub does not.
 	remote, err := readTags("ls-remote", "--tags", "origin", "v*")
 	if err != nil {
@@ -175,7 +175,7 @@ func (r Release) Publish() error {
 	}
 	if !r.tagged {
 		if _, err := run("", "gh", "api", "repos/{owner}/{repo}/git/refs", "-f", "ref=refs/tags/"+tag, "-f", "sha="+r.Head); err != nil {
-			if strings.Contains(err.Error(), "HTTP 403") && r.workflowsChangedSince() {
+			if strings.Contains(err.Error(), "HTTP 403") && r.workflowsChangedSince(ref) {
 				return ErrNewerWorkflow
 			}
 			return err

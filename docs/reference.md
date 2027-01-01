@@ -27,7 +27,7 @@ On a commit that is released already, both print its version, and `release` make
 
 | Variable | Holds |
 | --- | --- |
-| `GITHUB_ACTIONS`, `GITHUB_SHA` | set by GitHub Actions; only that commit is released |
+| `GITHUB_ACTIONS`, `GITHUB_SHA`, `GITHUB_REF` | set by GitHub Actions; only that commit is released, and a newer one is looked for on that branch |
 | `GH_TOKEN` | what [gh](https://cli.github.com/) signs in to GitHub with |
 
 ## Which version comes next

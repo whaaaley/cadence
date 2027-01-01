@@ -130,9 +130,9 @@ OPTIONS
 
 ENVIRONMENT
     Only release reads these:
-    GITHUB_ACTIONS, GITHUB_SHA
-        Set by GitHub Actions: release runs nowhere else, and
-        publishes only that commit.
+    GITHUB_ACTIONS, GITHUB_SHA, GITHUB_REF
+        Set by GitHub Actions: release runs nowhere else, publishes
+        only that commit, and looks for a newer one on that branch.
     GH_TOKEN
         What gh signs in to GitHub with.
 

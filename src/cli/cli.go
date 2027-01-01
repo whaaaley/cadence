@@ -47,9 +47,9 @@ OPTIONS
 
 ENVIRONMENT
     Only release reads these:
-    GITHUB_ACTIONS, GITHUB_SHA
-        Set by GitHub Actions: release runs nowhere else, and
-        publishes only that commit.
+    GITHUB_ACTIONS, GITHUB_SHA, GITHUB_REF
+        Set by GitHub Actions: release runs nowhere else, publishes
+        only that commit, and looks for a newer one on that branch.
     GH_TOKEN
         What gh signs in to GitHub with.
 
@@ -86,7 +86,7 @@ func Run(args []string, getenv func(string) string, stdout, stderr io.Writer) in
 		if sha := getenv("GITHUB_SHA"); sha != r.Head {
 			return stop(fmt.Sprintf("GITHUB_SHA is %q, and the commit checked out here is %s", sha, r.Head), "check out the commit the workflow runs on")
 		}
-		if err := r.Publish(); errors.Is(err, release.ErrNewerWorkflow) {
+		if err := r.Publish(getenv("GITHUB_REF")); errors.Is(err, release.ErrNewerWorkflow) {
 			return stop(err.Error(), "leave it, since the newer commit's run releases these commits too")
 		} else if err != nil {
 			return stop(err.Error(), "run the workflow again, which finishes a release that stopped halfway")
