@@ -157,8 +157,10 @@ anything else      patch         patch
 
 The first row that applies decides, however many commits there are.
 A breaking change is a `!` before the colon or a `BREAKING CHANGE` footer.
+
 Mark something deprecated in a `feat`, since Semantic Versioning asks for a minor release and Conventional Commits has no type for it.
 A commit that is not a Conventional Commit, such as a merge, counts as anything else.
+
 With no release yet, the first is v0.1.0.
 
 Once a project is ready to promise that only a major release breaks its users, pass `--stable`, which makes the next release v1.0.0.
@@ -172,13 +174,16 @@ GitHub refuses to create a tag that exists, so two runs that start at the same m
 
 Running it again on a released commit publishes nothing and prints the same version.
 An earlier run may have made the tag and stopped before the release.
+
 Running it again then makes the release, once it finds that the commits still give that version and that the release before it is published.
 A job that adds files to the release should likewise skip the files already there, and replace one whose upload never finished.
 
 ### Refusals
 
 Cadence exits 2 and says why whenever it cannot number or publish a release safely, such as from a shallow clone or a commit outside the newest release's history.
+
 It refuses before it creates anything, except when writing the notes or creating the release fails after the tag is pushed, which leaves the tag for a rerun to finish.
+
 [Fix a refused release](docs/fix-a-refused-release.md) says what to do about each message, and [the reference](docs/reference.md#exit-codes-and-refusals) lists every case.
 
 ## Performance
@@ -198,6 +203,7 @@ It refuses to start while the one-minute load is above 1.5, unless `BENCH_ANY_LO
 
 Each tool names the next version of one repository, 100 times in turn, after three rounds that are not counted, and must print v0.2.0 every time.
 The repository holds 1,000 commits, with its last release on the 900th.
+
 The median is 4.4 ms for cadence, 7.1 ms for svu and 74 ms for git-cliff.
 Time and memory were measured on December 30, 2026, with cadence v0.2.40.
 
@@ -284,6 +290,7 @@ scripts/check github     # the page on GitHub, with gh
 
 When `lint` names a chart, it no longer shows what `charts.json` says or how many lines the files have: `go run github.com/whaaaley/stave@v0.1.2 count` draws it again.
 [Dogtag](https://whaaaley.github.io/dogtag/) holds each name to Conventional Files, and `scripts/check lint` runs it: `go run github.com/whaaaley/dogtag@v0.5.0`.
+
 In the tests a script stands in for `gh`, so none reaches GitHub.
 [Canon](https://github.com/whaaaley/canon) is a separate tool, and has to be installed.
 A GitHub page passes with a description of 115 to 140 characters, a website, at least five topics including `go`, and the README's badge block.
