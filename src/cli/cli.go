@@ -87,7 +87,7 @@ func Run(args []string, getenv func(string) string, stdout, stderr io.Writer) in
 			return stop(fmt.Sprintf("GITHUB_SHA is %q, and the commit checked out here is %s", sha, r.Head), "check out the commit the workflow runs on")
 		}
 		if err := r.Publish(getenv("GITHUB_REF")); errors.Is(err, release.ErrNewerWorkflow) {
-			return stop(err.Error(), "leave it, since the newer commit's run releases these commits too")
+			return stop(err.Error(), "let the newer commit's run release these commits too, and if GitHub refuses that one, give the job contents: write")
 		} else if err != nil {
 			return stop(err.Error(), "run the workflow again, which finishes a release that stopped halfway")
 		}

@@ -270,6 +270,7 @@ func TestReleaseTagsThenPublishes(t *testing.T) {
 }
 
 // GitHub lets a workflow's token tag only a commit whose workflow files are those of the main branch.
+// It says the same to a token that may write nothing, so its own words stay.
 func TestReleaseSaysWhenANewerCommitChangedAWorkflow(t *testing.T) {
 	const forbidden = "gh: Resource not accessible by integration (HTTP 403)"
 	for _, test := range []struct {
@@ -306,7 +307,7 @@ func TestReleaseSaysWhenANewerCommitChangedAWorkflow(t *testing.T) {
 			_, stderr := cadence(t, 2, "release")
 			want := test.says + "\nnext: run the workflow again, which finishes a release that stopped halfway\n"
 			if test.newer {
-				want = "cadence: GitHub refuses this tag, since a newer commit changed .github/workflows\nnext: leave it, since the newer commit's run releases these commits too\n"
+				want = test.says + ", and a newer commit changed .github/workflows\nnext: let the newer commit's run release these commits too, and if GitHub refuses that one, give the job contents: write\n"
 			}
 			if !strings.HasSuffix(stderr, want) {
 				t.Errorf("said %q, not %q", stderr, want)

@@ -122,8 +122,8 @@ func published(v version.Version) (bool, error) {
 	return isOut(tag, state, err)
 }
 
-// ErrNewerWorkflow says why GitHub refuses a tag that needs nothing: the newer commit's run releases what this one would have.
-var ErrNewerWorkflow = errors.New("GitHub refuses this tag, since a newer commit changed .github/workflows")
+// ErrNewerWorkflow stands beside GitHub's refusal of a tag that the newer commit's run makes needless.
+var ErrNewerWorkflow = errors.New("a newer commit changed .github/workflows")
 
 // workflowsChangedSince reports whether ref, the branch that is released, is ahead of r on origin with other workflow files, which a workflow's token may not tag past.
 // It only explains a refusal, so where Git can't tell it reports false, and GitHub's own words stand.
@@ -176,7 +176,7 @@ func (r Release) Publish(ref string) error {
 	if !r.tagged {
 		if _, err := run("", "gh", "api", "repos/{owner}/{repo}/git/refs", "-f", "ref=refs/tags/"+tag, "-f", "sha="+r.Head); err != nil {
 			if strings.Contains(err.Error(), "Resource not accessible by integration") && r.workflowsChangedSince(ref) {
-				return ErrNewerWorkflow
+				return fmt.Errorf("%w, and %w", err, ErrNewerWorkflow)
 			}
 			return err
 		}
