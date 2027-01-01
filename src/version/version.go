@@ -30,7 +30,7 @@ func Parse(tag string) (v Version, release bool, err error) {
 		if len(m[i+1]) > 9 {
 			return v, true, fmt.Errorf("%s has a number too large to count on from", tag)
 		}
-		*part, _ = strconv.Atoi(m[i+1])
+		*part, _ = strconv.Atoi(m[i+1]) // at most nine digits, as checked above
 	}
 	return v, true, nil
 }
