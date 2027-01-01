@@ -281,6 +281,7 @@ func TestReleaseSaysWhenANewerCommitChangedAWorkflow(t *testing.T) {
 		{name: "a newer commit changed something else", file: "README.md", says: forbidden, behind: true},
 		{name: "this commit is the newest", file: ".github/workflows/check.yaml", says: forbidden},
 		{name: "GitHub gives another reason", file: ".github/workflows/check.yaml", says: "gh: Reference already exists (HTTP 422)", behind: true},
+		{name: "GitHub has had too many requests", file: ".github/workflows/check.yaml", says: "gh: API rate limit exceeded (HTTP 403)", behind: true},
 		{name: "only another branch has the change", file: ".github/workflows/check.yaml", says: forbidden, behind: true, elsewhere: true},
 	} {
 		t.Run(test.name, func(t *testing.T) {

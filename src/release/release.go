@@ -175,7 +175,7 @@ func (r Release) Publish(ref string) error {
 	}
 	if !r.tagged {
 		if _, err := run("", "gh", "api", "repos/{owner}/{repo}/git/refs", "-f", "ref=refs/tags/"+tag, "-f", "sha="+r.Head); err != nil {
-			if strings.Contains(err.Error(), "HTTP 403") && r.workflowsChangedSince(ref) {
+			if strings.Contains(err.Error(), "Resource not accessible by integration") && r.workflowsChangedSince(ref) {
 				return ErrNewerWorkflow
 			}
 			return err
