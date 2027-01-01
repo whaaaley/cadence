@@ -28,6 +28,7 @@ Find your message below. `v1.5.0` stands for your version.
 | `release runs only in GitHub Actions` | push the commit, and let its workflow release it |
 | `GITHUB_SHA is …, and the commit checked out here is …` | check out the commit the workflow runs on |
 | `the release tags here are not origin's` | run the workflow again on the newest commit; another run released meanwhile |
+| `GitHub refuses this tag, since a newer commit changed .github/workflows` | nothing; the newer commit's run releases these commits too |
 | `Reference already exists` | run the workflow again, which fetches the new tag |
 | `v1.5.0 is a draft or a prerelease on GitHub` | publish it as a full release |
 

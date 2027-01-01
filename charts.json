@@ -33,7 +33,7 @@
       "unit": "lines",
       "date": "2026-12-31",
       "rows": [
-        {"name": "cadence", "value": 661, "ours": true, "count": {"files": ["*.go"]}},
+        {"name": "cadence", "value": 678, "ours": true, "count": {"files": ["*.go"]}},
         {"name": "svu", "version": "v3.4.4", "value": 675, "count": {"files": ["*.go"], "repository": "https://github.com/caarlos0/svu"}},
         {"name": "git-cliff", "version": "v2.14.2", "value": 6214, "count": {"files": ["*.rs"], "repository": "https://github.com/orhun/git-cliff"}}
       ]

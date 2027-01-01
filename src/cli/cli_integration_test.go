@@ -47,7 +47,7 @@ func project(t testing.TB) (log string) {
 	git(t, "init", "-q", "-b", "main")
 	add(t, "chore: start")
 	origin := filepath.Join(bin, "origin")
-	git(t, "init", "-q", "--bare", origin)
+	git(t, "init", "-q", "--bare", "-b", "main", origin)
 	git(t, "remote", "add", "origin", origin)
 	return log
 }
@@ -266,6 +266,44 @@ func TestReleaseTagsThenPublishes(t *testing.T) {
 		"release create v0.3.0 --verify-tag --title Release v0.3.0 --notes-file -\n" + short[0] + " feat: b\n" + short[1] + " fix: a"
 	if got := calls(t, log); got != want {
 		t.Fatalf("gh was called with\n%s\nwant\n%s", got, want)
+	}
+}
+
+// GitHub lets a workflow's token tag only a commit whose workflow files are those of the main branch.
+func TestReleaseSaysWhenANewerCommitChangedAWorkflow(t *testing.T) {
+	const forbidden = "gh: Resource not accessible by integration (HTTP 403)"
+	for _, test := range []struct {
+		name, file, says string
+		behind, newer    bool
+	}{
+		{name: "a newer commit changed a workflow", file: ".github/workflows/check.yaml", says: forbidden, behind: true, newer: true},
+		{name: "a newer commit changed something else", file: "README.md", says: forbidden, behind: true},
+		{name: "this commit is the newest", file: ".github/workflows/check.yaml", says: forbidden},
+		{name: "GitHub gives another reason", file: ".github/workflows/check.yaml", says: "gh: Reference already exists (HTTP 422)", behind: true},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			project(t)
+			if err := os.MkdirAll(filepath.Dir(test.file), 0o755); err != nil {
+				t.Fatal(err)
+			}
+			write(t, test.file, "changed\n")
+			git(t, "add", test.file)
+			git(t, "commit", "-q", "-m", "ci: change a file")
+			push(t)
+			if test.behind {
+				git(t, "checkout", "-q", "HEAD~1")
+			}
+			t.Setenv("FAIL", "git/refs")
+			t.Setenv("SAYS", test.says)
+			_, stderr := cadence(t, 2, "release")
+			want := test.says + "\nnext: run the workflow again, which finishes a release that stopped halfway\n"
+			if test.newer {
+				want = "cadence: GitHub refuses this tag, since a newer commit changed .github/workflows\nnext: leave it, since the newer commit's run releases these commits too\n"
+			}
+			if !strings.HasSuffix(stderr, want) {
+				t.Errorf("said %q, not %q", stderr, want)
+			}
+		})
 	}
 }
 
